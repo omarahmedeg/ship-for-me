@@ -1,0 +1,13 @@
+{
+  "title": "Notifications",
+  "filter": "Filter notifications",
+  "all": "All",
+  "unread": "Unread",
+  "markAllRead": "Mark all as read",
+  "empty": "You're all caught up",
+  "noUnread": "No unread notifications",
+  "emptyHint": "We'll let you know about offers, payments and deliveries here.",
+  "previous": "Previous",
+  "next": "Next",
+  "pageOf": "Page {page} of {pages}"
+}

@@ -1,0 +1,88 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate-requests
+  labels:
+    app.kubernetes.io/name: migrate-requests
+    app.kubernetes.io/part-of: shipforme
+    app.kubernetes.io/component: migration
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: migrate-requests
+        app.kubernetes.io/part-of: shipforme
+        app.kubernetes.io/component: migration
+    spec:
+      serviceAccountName: migrate
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      terminationGracePeriodSeconds: 45
+      containers:
+        - name: requests
+          image: shipforme/requests
+          args:
+            - --migrate
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: shipforme-config
+          env:
+            - name: ConnectionStrings__Postgres
+              valueFrom:
+                secretKeyRef:
+                  name: shipforme-secrets
+                  key: postgres-requests
+            - name: ConnectionStrings__Redis
+              valueFrom:
+                secretKeyRef:
+                  name: shipforme-secrets
+                  key: redis-connection
+            - name: RabbitMq__Password
+              valueFrom:
+                secretKeyRef:
+                  name: shipforme-secrets
+                  key: rabbitmq-password
+            - name: Jwt__SigningKey
+              valueFrom:
+                secretKeyRef:
+                  name: shipforme-secrets
+                  key: jwt-signing-key
+            - name: Kafka__SaslUsername
+              valueFrom:
+                secretKeyRef:
+                  name: shipforme-secrets
+                  key: kafka-username
+                  optional: true
+            - name: Kafka__SaslPassword
+              valueFrom:
+                secretKeyRef:
+                  name: shipforme-secrets
+                  key: kafka-password
+                  optional: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+      volumes:
+        - name: tmp
+          emptyDir: {}
+      restartPolicy: Never

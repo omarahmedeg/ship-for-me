@@ -1,0 +1,23 @@
+{
+    "name": "ship-for-me",
+    "private": true,
+    "version": "1.0.0",
+    "packageManager": "pnpm@11.5.2",
+    "engines": {
+        "node": ">=22"
+    },
+    "scripts": {
+        "dev": "pnpm -r --parallel --filter ./apps/* dev",
+        "dev:web": "pnpm --filter @shipforme/web dev",
+        "dev:admin": "pnpm --filter @shipforme/admin dev",
+        "build": "pnpm -r build",
+        "typecheck": "pnpm -r typecheck",
+        "test": "pnpm -r --if-present test",
+        "e2e": "pnpm --filter @shipforme/e2e test",
+        "gen:api": "node scripts/gen-api-types.mjs"
+    },
+    "devDependencies": {
+        "typescript": "~5.9.3",
+        "yaml": "^2.9.1"
+    }
+}

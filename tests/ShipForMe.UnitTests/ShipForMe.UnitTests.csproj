@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>ShipForMe.UnitTests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="NSubstitute" />
+    <PackageReference Include="coverlet.collector">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\BuildingBlocks\ShipForMe.BuildingBlocks\ShipForMe.BuildingBlocks.csproj" />
+    <ProjectReference Include="..\..\src\Gateway\ShipForMe.Gateway\ShipForMe.Gateway.csproj" />
+    <ProjectReference Include="..\..\src\Services\AdminBff\ShipForMe.AdminBff.csproj" />
+    <ProjectReference Include="..\..\src\Services\Fraud\ShipForMe.Fraud.csproj" />
+    <ProjectReference Include="..\..\src\Services\Matching\ShipForMe.Matching.csproj" />
+    <ProjectReference Include="..\..\src\Services\Orders\ShipForMe.Orders.csproj" />
+    <ProjectReference Include="..\..\src\Services\Payments\ShipForMe.Payments.csproj" />
+    <ProjectReference Include="..\..\src\Services\Profiles\ShipForMe.Profiles.csproj" />
+    <ProjectReference Include="..\..\src\Services\Requests\ShipForMe.Requests.csproj" />
+    <ProjectReference Include="..\..\src\Services\Trips\ShipForMe.Trips.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Shouldly" />
+    <Using Include="NSubstitute" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,5 @@
+@import "@shipforme/ui/styles.css";
+
+/* Tailwind scans the workspace UI package as well as this app. */
+@source "../../../../packages/ui/src";
+@source "../";

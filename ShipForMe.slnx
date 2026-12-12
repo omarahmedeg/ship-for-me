@@ -1,0 +1,29 @@
+<Solution>
+  <Folder Name="/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/ShipForMe.BuildingBlocks/ShipForMe.BuildingBlocks.csproj" />
+    <Project Path="src/BuildingBlocks/ShipForMe.Contracts/ShipForMe.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/Gateway/">
+    <Project Path="src/Gateway/ShipForMe.Gateway/ShipForMe.Gateway.csproj" />
+  </Folder>
+  <Folder Name="/Services/">
+    <Project Path="src/Services/AdminBff/ShipForMe.AdminBff.csproj" />
+    <Project Path="src/Services/Chat/ShipForMe.Chat.csproj" />
+    <Project Path="src/Services/Disputes/ShipForMe.Disputes.csproj" />
+    <Project Path="src/Services/Fraud/ShipForMe.Fraud.csproj" />
+    <Project Path="src/Services/Identity/ShipForMe.Identity.csproj" />
+    <Project Path="src/Services/Matching/ShipForMe.Matching.csproj" />
+    <Project Path="src/Services/Media/ShipForMe.Media.csproj" />
+    <Project Path="src/Services/Notifications/ShipForMe.Notifications.csproj" />
+    <Project Path="src/Services/Orders/ShipForMe.Orders.csproj" />
+    <Project Path="src/Services/Payments/ShipForMe.Payments.csproj" />
+    <Project Path="src/Services/Profiles/ShipForMe.Profiles.csproj" />
+    <Project Path="src/Services/Requests/ShipForMe.Requests.csproj" />
+    <Project Path="src/Services/Reviews/ShipForMe.Reviews.csproj" />
+    <Project Path="src/Services/Trips/ShipForMe.Trips.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="tests/ShipForMe.UnitTests/ShipForMe.UnitTests.csproj" />
+    <Project Path="tests/ShipForMe.IntegrationTests/ShipForMe.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

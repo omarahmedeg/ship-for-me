@@ -1,0 +1,160 @@
+name: Release
+
+# Pushing to main builds and publishes images and deploys to staging. A version tag (v1.2.3) promotes the same
+# commit to production behind the "production" environment's required reviewers.
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_PREFIX: ghcr.io/${{ github.repository_owner }}/shipforme
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+  attestations: write
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { name: identity, kind: dotnet, project: src/Services/Identity/ShipForMe.Identity.csproj, assembly: ShipForMe.Identity }
+          - { name: profiles, kind: dotnet, project: src/Services/Profiles/ShipForMe.Profiles.csproj, assembly: ShipForMe.Profiles }
+          - { name: trips, kind: dotnet, project: src/Services/Trips/ShipForMe.Trips.csproj, assembly: ShipForMe.Trips }
+          - { name: requests, kind: dotnet, project: src/Services/Requests/ShipForMe.Requests.csproj, assembly: ShipForMe.Requests }
+          - { name: matching, kind: dotnet, project: src/Services/Matching/ShipForMe.Matching.csproj, assembly: ShipForMe.Matching }
+          - { name: orders, kind: dotnet, project: src/Services/Orders/ShipForMe.Orders.csproj, assembly: ShipForMe.Orders }
+          - { name: payments, kind: dotnet, project: src/Services/Payments/ShipForMe.Payments.csproj, assembly: ShipForMe.Payments }
+          - { name: notifications, kind: dotnet, project: src/Services/Notifications/ShipForMe.Notifications.csproj, assembly: ShipForMe.Notifications }
+          - { name: media, kind: dotnet, project: src/Services/Media/ShipForMe.Media.csproj, assembly: ShipForMe.Media }
+          - { name: reviews, kind: dotnet, project: src/Services/Reviews/ShipForMe.Reviews.csproj, assembly: ShipForMe.Reviews }
+          - { name: disputes, kind: dotnet, project: src/Services/Disputes/ShipForMe.Disputes.csproj, assembly: ShipForMe.Disputes }
+          - { name: chat, kind: dotnet, project: src/Services/Chat/ShipForMe.Chat.csproj, assembly: ShipForMe.Chat }
+          - { name: fraud, kind: dotnet, project: src/Services/Fraud/ShipForMe.Fraud.csproj, assembly: ShipForMe.Fraud }
+          - { name: adminbff, kind: dotnet, project: src/Services/AdminBff/ShipForMe.AdminBff.csproj, assembly: ShipForMe.AdminBff }
+          - { name: gateway, kind: dotnet, project: src/Gateway/ShipForMe.Gateway/ShipForMe.Gateway.csproj, assembly: ShipForMe.Gateway }
+          - { name: web, kind: next, app: web }
+          - { name: admin, kind: next, app: admin }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3 # runtime stages are built for arm64 too (Oracle Ampere, AWS Graviton)
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE_PREFIX }}-${{ matrix.name }}
+          tags: |
+            type=sha,format=long
+            type=ref,event=tag
+            type=raw,value=latest,enable={{is_default_branch}}
+      - name: Build and push (.NET)
+        if: matrix.kind == 'dotnet'
+        id: dotnet
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: src/Dockerfile
+          build-args: |
+            PROJECT=${{ matrix.project }}
+            ASSEMBLY=${{ matrix.assembly }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+          provenance: true
+          sbom: true
+      - name: Build and push (Next.js)
+        if: matrix.kind == 'next'
+        id: next
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/Dockerfile
+          build-args: |
+            APP=${{ matrix.app }}
+            NEXT_PUBLIC_GATEWAY_URL=${{ vars.PUBLIC_GATEWAY_URL }}
+            NEXT_PUBLIC_STORAGE_URL=${{ vars.PUBLIC_STORAGE_URL }}
+            NEXT_PUBLIC_SITE_URL=${{ vars.PUBLIC_SITE_URL }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+          provenance: true
+          sbom: true
+      - name: Scan image
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ env.IMAGE_PREFIX }}-${{ matrix.name }}:sha-${{ github.sha }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+
+  staging:
+    needs: images
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-kubectl@v4
+      - name: Kubeconfig
+        run: |
+          mkdir -p ~/.kube
+          echo "${{ secrets.KUBECONFIG_B64 }}" | base64 -d > ~/.kube/config
+          chmod 600 ~/.kube/config
+      - name: Migrate databases
+        run: bash deploy/k8s/deploy.sh staging migrate
+        env:
+          IMAGE_TAG: sha-${{ github.sha }}
+      - name: Roll out
+        run: bash deploy/k8s/deploy.sh staging rollout
+        env:
+          IMAGE_TAG: sha-${{ github.sha }}
+      - name: Smoke test
+        run: |
+          curl -fsS --retry 10 --retry-delay 5 "https://${{ vars.STAGING_HOST }}/api/health"
+          curl -fsS --retry 10 --retry-delay 5 "https://${{ vars.STAGING_API_HOST }}/health/ready"
+
+  production:
+    needs: images
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment: production # configure required reviewers on this environment
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-kubectl@v4
+      - name: Kubeconfig
+        run: |
+          mkdir -p ~/.kube
+          echo "${{ secrets.KUBECONFIG_B64 }}" | base64 -d > ~/.kube/config
+          chmod 600 ~/.kube/config
+      - name: Migrate databases
+        run: bash deploy/k8s/deploy.sh production migrate
+        env:
+          IMAGE_TAG: sha-${{ github.sha }}
+      - name: Roll out
+        run: bash deploy/k8s/deploy.sh production rollout
+        env:
+          IMAGE_TAG: sha-${{ github.sha }}

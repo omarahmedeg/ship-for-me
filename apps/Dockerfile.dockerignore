@@ -1,0 +1,17 @@
+**/node_modules/
+**/.next/
+**/.turbo/
+**/bin/
+**/obj/
+.git/
+.vs/
+.idea/
+.cursor/
+artifacts/
+src/
+tests/
+deploy/
+e2e/
+*.md
+.env
+.env.*

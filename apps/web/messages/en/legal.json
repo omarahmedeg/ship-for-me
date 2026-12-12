@@ -1,0 +1,216 @@
+{
+  "updated": "Last updated {date}",
+  "updatedDate": "28 November 2026",
+  "draftNotice": "This document is a working draft written for the product team. Have it reviewed by qualified counsel for your jurisdictions before launch.",
+  "terms": {
+    "title": "Terms of service",
+    "intro": "These terms govern your use of Ship For Me, a marketplace that connects people who want items from abroad (requesters) with travelers who have spare luggage space. By creating an account you agree to them.",
+    "sections": [
+      {
+        "heading": "What Ship For Me is, and isn't",
+        "body": [
+          "Ship For Me provides a platform where requesters and travelers can find each other, agree on terms and pay securely. We are not a courier, carrier or customs broker, and we don't take possession of any item.",
+          "Each order is an agreement between the requester and the traveler. We hold payment in escrow and help resolve disputes, but we don't guarantee that any particular delivery will happen."
+        ]
+      },
+      {
+        "heading": "Your account",
+        "body": [
+          "You must be at least 18 and provide accurate information. One person may hold one account, which can act both as requester and as traveler.",
+          "You are responsible for keeping your password and two-step verification secure. Tell us immediately if you suspect unauthorised access."
+        ]
+      },
+      {
+        "heading": "Identity verification",
+        "body": [
+          "We may require identity verification before you can post trips, accept requests or withdraw earnings. We may reject or revoke verification if documents are unclear, altered or don't match your account."
+        ]
+      },
+      {
+        "heading": "Orders and payments",
+        "body": [
+          "When an offer is accepted, the requester must pay within 24 hours. The payment covers the item price, the traveler's reward and our service fee. Funds are held in escrow until delivery is confirmed.",
+          "The service fee shown at checkout is paid by the requester. We also deduct a commission from the traveler's reward. Both are displayed before you commit.",
+          "After the traveler marks the order delivered, the requester has 72 hours to confirm receipt or open a dispute. If neither happens, the order is confirmed automatically and payment is released."
+        ]
+      },
+      {
+        "heading": "Handover and confirmation",
+        "body": [
+          "Every order has a one-time handover code. Requesters should share it only when they have physically received the correct item. Anyone who shares or uses the code dishonestly may lose access to the platform."
+        ]
+      },
+      {
+        "heading": "Cancellations and refunds",
+        "body": [
+          "Orders can be cancelled before payment without cost. After payment, cancellation and refund eligibility depend on the order's progress and are reviewed by our team where the parties disagree."
+        ]
+      },
+      {
+        "heading": "Prohibited items and conduct",
+        "body": [
+          "You may not request or carry items on our prohibited list, break the laws of the countries involved, or use Ship For Me to launder money, defraud others or avoid fees by taking deals off the platform.",
+          "Travelers are responsible for complying with customs and airline rules, including declaring items where required."
+        ]
+      },
+      {
+        "heading": "Disputes",
+        "body": [
+          "Either party can open a dispute from the order page. Our team reviews the evidence provided and may release payment to the traveler, refund the requester, or split it. Our decision on how escrowed funds are distributed is final within the platform, without affecting your legal rights."
+        ]
+      },
+      {
+        "heading": "Suspension and termination",
+        "body": [
+          "We may suspend or close accounts that break these terms, create risk for others or are flagged by our fraud controls. You can close your account at any time once your orders are settled."
+        ]
+      },
+      {
+        "heading": "Liability",
+        "body": [
+          "To the extent permitted by law, Ship For Me is not liable for items lost, delayed, seized or damaged in transit, or for losses caused by the other party. Nothing in these terms limits liability that cannot be limited by law."
+        ]
+      },
+      {
+        "heading": "Changes and contact",
+        "body": [
+          "We may update these terms and will notify you of material changes. Continuing to use the service after an update means you accept it. Questions? Contact support through the app."
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "intro": "This policy explains what personal data Ship For Me collects, why, and the choices you have.",
+    "sections": [
+      {
+        "heading": "Data we collect",
+        "body": [
+          "Account data: name, email, phone number, language and profile details you add. Verification data: identity document images, document number and a selfie. Order data: requests, trips, offers, messages and delivery events. Payment data: handled by our payment provider, so we never store full card numbers.",
+          "Technical data: IP address, device identifier cookie, browser and session details used for security and fraud prevention."
+        ]
+      },
+      {
+        "heading": "How we use it",
+        "body": [
+          "To run the marketplace, process payments and payouts, verify identities, prevent fraud and abuse, resolve disputes, send service notifications and improve the product. We do not sell your personal data."
+        ]
+      },
+      {
+        "heading": "Who can see what",
+        "body": [
+          "Other members see your name, profile, ratings and verification badge. Contact details are never shown publicly. Verification documents are private and visible only to authorised staff.",
+          "Messages are visible to the participants and may be reviewed by our team if reported or flagged for safety."
+        ]
+      },
+      {
+        "heading": "Sharing",
+        "body": [
+          "We share data with service providers that help us operate (payments, identity checks, email and SMS delivery, hosting), and with authorities when required by law or to prevent harm."
+        ]
+      },
+      {
+        "heading": "Retention",
+        "body": [
+          "We keep data as long as your account is active and as needed for legal, tax, fraud-prevention and dispute purposes. Verification documents are deleted when no longer required."
+        ]
+      },
+      {
+        "heading": "Your rights",
+        "body": [
+          "Depending on where you live, you may access, correct, export or delete your data and object to certain processing. Contact support to make a request. You can manage notification preferences in Settings."
+        ]
+      },
+      {
+        "heading": "Cookies",
+        "body": [
+          "We use essential cookies to keep you signed in, remember your language and recognise a browser for security. We don't use advertising cookies."
+        ]
+      },
+      {
+        "heading": "Security",
+        "body": [
+          "We protect data with encryption in transit, access controls, audit logging and optional two-step verification. No system is perfectly secure, so please use a strong, unique password."
+        ]
+      }
+    ]
+  },
+  "safety": {
+    "title": "Safety and how we protect you",
+    "intro": "Meeting someone you've met online needs care. Here's what we do, and what you can do, to keep every order safe.",
+    "sections": [
+      {
+        "heading": "How escrow protects you",
+        "body": [
+          "Requesters pay into escrow when an offer is accepted. The traveler is paid only after delivery is confirmed, so neither side carries all of the risk."
+        ]
+      },
+      {
+        "heading": "Verified members",
+        "body": [
+          "Look for the ID verified badge. Verified members have had a government ID and selfie checked by our team. Check ratings and read reviews before accepting an offer."
+        ]
+      },
+      {
+        "heading": "Stay on the platform",
+        "body": [
+          "Keep chat and payment inside Ship For Me. If someone asks you to pay outside the app, or to send money before an order exists, decline and report them."
+        ]
+      },
+      {
+        "heading": "Meeting safely",
+        "body": [
+          "Meet in a public, well-lit place such as an airport arrivals hall, a café or a station. Tell someone where you're going. Check the item before you share the handover code."
+        ]
+      },
+      {
+        "heading": "Travelers: protect yourself",
+        "body": [
+          "Inspect every item you agree to carry and never carry sealed packages whose contents you can't check. You are responsible for what's in your luggage at customs. If in doubt, decline."
+        ]
+      },
+      {
+        "heading": "Report a problem",
+        "body": [
+          "Open a dispute from the order page within the confirmation window and add photos and receipts. For urgent safety concerns contact local emergency services first."
+        ]
+      }
+    ]
+  },
+  "prohibited": {
+    "title": "Prohibited items",
+    "intro": "To keep travelers safe and within the law, some items can't be requested or carried through Ship For Me. Listings and orders for these items are removed and may lead to account suspension.",
+    "sections": [
+      {
+        "heading": "Never allowed",
+        "body": [
+          "Weapons, ammunition, explosives and replicas. Illegal drugs and controlled substances. Counterfeit, stolen or pirated goods. Human or animal remains, and products from protected species. Anything that is illegal in the origin, transit or destination country."
+        ]
+      },
+      {
+        "heading": "Dangerous goods",
+        "body": [
+          "Flammable, corrosive or toxic materials, compressed gases, aerosols beyond airline limits, and loose or damaged lithium batteries. Batteries must be within airline limits and carried in the cabin where required."
+        ]
+      },
+      {
+        "heading": "Money and valuables",
+        "body": [
+          "Cash, gift cards, cheques and other negotiable instruments, as well as precious stones and metals, are not allowed because they can't be insured and are often used in fraud."
+        ]
+      },
+      {
+        "heading": "Restricted items",
+        "body": [
+          "Prescription medicines, alcohol, tobacco and vaping products, perishable food, plants and seeds are restricted in many countries. Only request them where it is clearly legal and allowed by the airline, and the traveler agrees."
+        ]
+      },
+      {
+        "heading": "Travelers' right to refuse",
+        "body": [
+          "A traveler can always decline or cancel an order if they're uncomfortable with an item, and must report any request that looks suspicious."
+        ]
+      }
+    ]
+  }
+}

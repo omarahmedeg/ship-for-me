@@ -1,0 +1,18 @@
+{
+  "primary": "Main navigation",
+  "findTrips": "Find trips",
+  "browseRequests": "Browse requests",
+  "howItWorks": "How it works",
+  "orders": "Orders",
+  "messages": "Messages",
+  "dashboard": "Dashboard",
+  "wallet": "Wallet",
+  "settings": "Settings",
+  "verification": "Verification",
+  "account": "Account menu",
+  "notifications": "Notifications",
+  "notificationsUnread": "Notifications, {count} unread",
+  "login": "Log in",
+  "register": "Sign up",
+  "logout": "Log out"
+}

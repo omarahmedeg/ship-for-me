@@ -1,0 +1,16 @@
+{
+  "title": "Member profile",
+  "verified": "ID verified",
+  "memberSince": "Member since {date}",
+  "completed": "{count, plural, =0 {No deliveries yet} one {# delivery completed} other {# deliveries completed}}",
+  "speaks": "Speaks {languages}",
+  "reviewCount": "{count, plural, =0 {No reviews yet} one {# review} other {# reviews}}",
+  "about": "About",
+  "breakdown": "Rating breakdown",
+  "reviews": "Reviews",
+  "noReviews": "No reviews yet",
+  "noReviewsHint": "Reviews appear here after completed orders.",
+  "reviewedBy": "{name} · {role}",
+  "asTraveler": "as traveler",
+  "asRequester": "as requester"
+}

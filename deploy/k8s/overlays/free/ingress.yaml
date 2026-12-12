@@ -1,0 +1,44 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [app.__DOMAIN__]
+      secretName: web-tls
+  rules:
+    - host: app.__DOMAIN__
+      http:
+        paths:
+          - { path: /, pathType: Prefix, backend: { service: { name: web, port: { name: http } } } }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: api
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [api.__DOMAIN__]
+      secretName: api-tls
+  rules:
+    - host: api.__DOMAIN__
+      http:
+        paths:
+          - { path: /, pathType: Prefix, backend: { service: { name: gateway, port: { name: http } } } }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: admin
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [admin.__DOMAIN__]
+      secretName: admin-tls
+  rules:
+    - host: admin.__DOMAIN__
+      http:
+        paths:
+          - { path: /, pathType: Prefix, backend: { service: { name: admin, port: { name: http } } } }

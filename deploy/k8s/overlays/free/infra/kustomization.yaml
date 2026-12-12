@@ -1,0 +1,7 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: shipforme
+
+# Databases, cache, brokers and object storage that run inside the cluster. Applied first by deploy/free/deploy.sh.
+resources:
+  - ../../../infra

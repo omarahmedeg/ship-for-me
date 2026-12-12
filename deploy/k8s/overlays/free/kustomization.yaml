@@ -1,0 +1,29 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: shipforme
+
+# Free single-node demo: the whole platform on one machine (k3s on the Oracle Cloud Always Free ARM VM).
+# Same manifests as production, with one replica each, Traefik ingress (k3s default), Staging environment (fake payments),
+# and the dependencies running in-cluster (see ../infra). `__DOMAIN__` is replaced by deploy/free/deploy.sh.
+resources:
+  - namespace.yaml
+  - acme-network-policy.yaml
+  - ../../base
+
+components:
+  - ../../components/images
+
+patches:
+  - path: config.yaml
+  - path: ingress.yaml
+  - path: network-policies.yaml
+  - target: { kind: HorizontalPodAutoscaler }
+    patch: |-
+      - { op: replace, path: /spec/minReplicas, value: 1 }
+      - { op: replace, path: /spec/maxReplicas, value: 2 }
+  - target: { kind: Deployment }
+    patch: |-
+      - { op: replace, path: /spec/replicas, value: 1 }
+  - target: { kind: PodDisruptionBudget }
+    patch: |-
+      - { op: replace, path: /spec/minAvailable, value: 0 }

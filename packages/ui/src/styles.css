@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+/* Ship For Me design tokens. Colours are semantic so dark mode and the admin console can re-skin them. */
+@theme {
+  --font-sans: "Inter", "Noto Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Noto Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #0b1f3a;
+  --color-ink-soft: #3b4a63;
+  --color-muted: #64748b;
+  --color-line: #e2e8f0;
+  --color-canvas: #f6f8fb;
+  --color-surface: #ffffff;
+
+  --color-brand-50: #eef4ff;
+  --color-brand-100: #dbe7ff;
+  --color-brand-200: #bcd2ff;
+  --color-brand-500: #2f6bff;
+  --color-brand-600: #1f55e0;
+  --color-brand-700: #1844b3;
+  --color-brand-800: #153a94;
+  --color-brand-900: #0f2a6b;
+
+  --color-accent-50: #fff1ed;
+  --color-accent-500: #ff6a43;
+  --color-accent-600: #e9532c;
+
+  --color-success-50: #ecfdf3;
+  --color-success-600: #15803d;
+  --color-warning-50: #fffbeb;
+  --color-warning-600: #b45309;
+  --color-danger-50: #fef2f2;
+  --color-danger-600: #dc2626;
+
+  --radius-card: 1rem;
+  --shadow-pop: 0 24px 60px -20px rgb(6 18 48 / 0.45);
+  --shadow-card: 0 1px 2px rgb(11 31 58 / 0.04), 0 8px 24px -12px rgb(11 31 58 / 0.12);
+}
+
+@layer base {
+  html { color-scheme: light; }
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  h1, h2, h3 { @apply font-display tracking-tight; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-brand-500; }
+  ::selection { @apply bg-brand-100; }
+  /* Numbers in tables and prices line up. */
+  .tabular { font-variant-numeric: tabular-nums; }
+}
+
+@layer utilities {
+  .container-page { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

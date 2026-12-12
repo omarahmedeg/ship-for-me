@@ -1,0 +1,55 @@
+# Replace the example.com hosts with your real domains. These three values must stay consistent with
+# NEXT_PUBLIC_SITE_URL / NEXT_PUBLIC_GATEWAY_URL baked into the web image and the CORS origins below.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web
+spec:
+  tls:
+    - hosts: [shipforme.app]
+      secretName: web-tls
+  rules:
+    - host: shipforme.app
+      http:
+        paths:
+          - { path: /, pathType: Prefix, backend: { service: { name: web, port: { name: http } } } }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: api
+spec:
+  tls:
+    - hosts: [api.shipforme.app]
+      secretName: api-tls
+  rules:
+    - host: api.shipforme.app
+      http:
+        paths:
+          - { path: /, pathType: Prefix, backend: { service: { name: gateway, port: { name: http } } } }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: admin
+  annotations:
+    nginx.ingress.kubernetes.io/whitelist-source-range: "203.0.113.0/24"
+spec:
+  tls:
+    - hosts: [admin.shipforme.app]
+      secretName: admin-tls
+  rules:
+    - host: admin.shipforme.app
+      http:
+        paths:
+          - { path: /, pathType: Prefix, backend: { service: { name: admin, port: { name: http } } } }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shipforme-config
+data:
+  Cors__Origins__0: https://shipforme.app
+  Cors__Origins__1: https://admin.shipforme.app
+  App__WebBaseUrl: https://shipforme.app
+  App__BaseUrl: https://shipforme.app

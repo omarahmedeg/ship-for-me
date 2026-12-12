@@ -1,0 +1,19 @@
+{
+  "itemPrice": "Item price",
+  "reward": "Traveler reward",
+  "serviceFee": "Service fee",
+  "total": "You pay",
+  "commission": "Platform commission",
+  "itemReimbursed": "Item price (reimbursed)",
+  "travelerReceives": "Traveler receives",
+  "paid": "Payment received",
+  "payToContinue": "Pay to start this order",
+  "deadline": "Pay before {date} or the order expires.",
+  "payNow": "Pay {amount}",
+  "secureNote": "Your payment is held in escrow and released only after you confirm delivery.",
+  "testModeTitle": "Test mode",
+  "testModeBody": "No real card is charged. This simulates a successful payment.",
+  "simulatePayment": "Simulate payment of {amount}",
+  "failed": "The payment didn't go through. Please try another card.",
+  "processing": "Payment submitted. We're confirming it with the bank…"
+}

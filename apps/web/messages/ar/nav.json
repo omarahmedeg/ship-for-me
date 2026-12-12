@@ -1,0 +1,18 @@
+{
+  "primary": "التنقل الرئيسي",
+  "findTrips": "ابحث عن رحلات",
+  "browseRequests": "تصفّح الطلبات",
+  "howItWorks": "كيف يعمل",
+  "orders": "الطلبات",
+  "messages": "الرسائل",
+  "dashboard": "لوحة التحكم",
+  "wallet": "المحفظة",
+  "settings": "الإعدادات",
+  "verification": "التوثيق",
+  "account": "قائمة الحساب",
+  "notifications": "الإشعارات",
+  "notificationsUnread": "الإشعارات، {count} غير مقروءة",
+  "login": "تسجيل الدخول",
+  "register": "إنشاء حساب",
+  "logout": "تسجيل الخروج"
+}

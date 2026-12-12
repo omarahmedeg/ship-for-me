@@ -1,0 +1,153 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Restore
+        run: dotnet restore ShipForMe.slnx
+      - name: Build (warnings are errors)
+        run: dotnet build ShipForMe.slnx -c Release --no-restore
+      - name: Unit tests
+        run: dotnet test --project tests/ShipForMe.UnitTests -c Release --no-build
+      - name: Vulnerable packages
+        run: |
+          dotnet list ShipForMe.slnx package --vulnerable --include-transitive 2>&1 | tee vuln.txt
+          if grep -q "has the following vulnerable packages" vuln.txt; then exit 1; fi
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Translation keys (en/ar parity, no missing or unused keys)
+        run: node scripts/check-i18n.mjs
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Unit tests
+        run: pnpm test
+      - name: Build both apps
+        run: pnpm build
+        env:
+          NEXT_PUBLIC_GATEWAY_URL: https://api.example.com
+          NEXT_PUBLIC_STORAGE_URL: https://files.example.com
+          NEXT_PUBLIC_SITE_URL: https://example.com
+      - name: Dependency audit
+        run: pnpm audit --prod --audit-level high
+
+  manifests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Generated manifests are up to date
+        run: |
+          node deploy/k8s/generate.mjs
+          git diff --exit-code deploy/k8s
+      - name: Render overlays
+        run: |
+          kubectl kustomize deploy/k8s/overlays/production > /tmp/production.yaml
+          kubectl kustomize deploy/k8s/overlays/staging > /tmp/staging.yaml
+          kubectl kustomize deploy/k8s/overlays/production/migrations > /tmp/migrations.yaml
+      - name: Schema validation
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz
+          ./kubeconform -strict -summary -ignore-missing-schemas /tmp/production.yaml /tmp/staging.yaml /tmp/migrations.yaml
+
+  compose-e2e:
+    # Builds the whole stack, then runs the API lifecycle and page smoke tests against it.
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    needs: [backend, frontend]
+    if: github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'e2e')
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Start stack
+        run: docker compose -f deploy/docker-compose/docker-compose.yml up -d --build --wait --wait-timeout 600
+      - name: Build and start web and admin
+        run: |
+          pnpm --filter @shipforme/web build
+          pnpm --filter @shipforme/admin build
+          cp -r apps/web/.next/static apps/web/.next/standalone/apps/web/.next/static
+          cp -r apps/admin/.next/static apps/admin/.next/standalone/apps/admin/.next/static
+          PORT=3100 nohup node apps/web/.next/standalone/apps/web/server.js > web.log 2>&1 &
+          PORT=3101 nohup node apps/admin/.next/standalone/apps/admin/server.js > admin.log 2>&1 &
+          npx --yes wait-on http://localhost:3100/api/health http://localhost:3101/api/health
+        env:
+          GATEWAY_URL: http://localhost:5100
+          NEXT_PUBLIC_GATEWAY_URL: http://localhost:5100
+          NEXT_PUBLIC_STORAGE_URL: http://localhost:19000
+          NEXT_PUBLIC_SITE_URL: http://localhost:3100
+      - name: API lifecycle (register, KYC, trip, offer, order, payment, handover, payout, review, dispute)
+        run: node scripts/e2e-flow.mjs
+        env:
+          WEB: http://localhost:3100
+      - name: Generated API client is up to date (fails when a backend contract changed without regenerating)
+        run: |
+          pnpm gen:api
+          git diff --exit-code packages/api-client
+      - name: Web smoke
+        run: node scripts/smoke-web.mjs
+      - name: Admin console smoke
+        run: node scripts/smoke-admin.mjs
+        env:
+          ADMIN: http://localhost:3101
+      - name: Browser tests (Playwright)
+        run: |
+          pnpm --filter @shipforme/e2e install:browsers
+          pnpm e2e
+        env:
+          CI: "true"
+          WEB_URL: http://localhost:3100
+          ADMIN_URL: http://localhost:3101
+          MAILPIT_URL: http://localhost:18025
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+      - name: Dump logs on failure
+        if: failure()
+        run: |
+          docker compose -f deploy/docker-compose/docker-compose.yml logs --no-color --tail 200
+          tail -n 200 web.log admin.log

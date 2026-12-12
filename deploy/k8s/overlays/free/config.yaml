@@ -1,0 +1,43 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shipforme-config
+data:
+  # Staging = production behaviour except that the fake payment provider is allowed. Switch to Production and
+  # Payments__Provider=stripe (with your keys in the secret) when you want real money.
+  ASPNETCORE_ENVIRONMENT: Staging
+  Payments__Provider: fake
+  Database__AutoMigrate: "false"
+
+  RabbitMq__Host: rabbitmq
+  RabbitMq__UseTls: "false"
+  RabbitMq__QuorumQueues: "false"
+  RabbitManagement__Url: http://rabbitmq:15672
+  RabbitManagement__Username: shipforme
+
+  Kafka__Enabled: "true"
+  Kafka__BootstrapServers: kafka:9092
+  Kafka__SecurityProtocol: Plaintext
+
+  Cors__Origins__0: https://app.__DOMAIN__
+  Cors__Origins__1: https://admin.__DOMAIN__
+  App__WebBaseUrl: https://app.__DOMAIN__
+  App__BaseUrl: https://app.__DOMAIN__
+
+  Storage__ServiceUrl: http://s3:8080
+  Storage__PublicUrl: https://files.__DOMAIN__
+  Storage__Region: us-east-1
+  Storage__Bucket: shipforme-files
+  Storage__ForcePathStyle: "true"
+
+  # No ClamAV in the free tier: uploads are accepted unscanned. Add a ClamAV Deployment and set Scanner__Host to enable scanning.
+  Scanner__Host: ""
+  Scanner__AllowNoScanner: "true"
+
+  # Mailpit catches all email (read it with kubectl port-forward). Point these at a real SMTP relay for real delivery.
+  Email__Host: mailpit
+  Email__Port: "1025"
+  Email__UseTls: "false"
+  Email__FromAddress: no-reply@__DOMAIN__
+  # Without a mail provider nobody can confirm an address, so sign-in does not require it.
+  Identity__RequireConfirmedEmail: "false"

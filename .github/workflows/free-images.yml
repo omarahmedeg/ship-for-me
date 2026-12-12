@@ -1,0 +1,94 @@
+name: Build images (free deployment)
+
+# Builds the 17 container images (amd64 + arm64) and pushes them to GitHub Container Registry for the free Oracle Cloud
+# deployment (docs/deploy-free-oracle.md). Run it from the Actions tab and type the base domain of your server, for example
+# `shipforme.duckdns.org`: the web apps bake the public URLs (app./api./files.<domain>) into their JavaScript at build time.
+on:
+  workflow_dispatch:
+    inputs:
+      domain:
+        description: "Base domain, e.g. shipforme.duckdns.org (app., api., admin. and files. are created under it)"
+        required: true
+
+concurrency:
+  group: free-images
+  cancel-in-progress: true
+
+env:
+  IMAGE_PREFIX: ghcr.io/${{ github.repository_owner }}/shipforme
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: identity, kind: dotnet, project: src/Services/Identity/ShipForMe.Identity.csproj, assembly: ShipForMe.Identity }
+          - { name: profiles, kind: dotnet, project: src/Services/Profiles/ShipForMe.Profiles.csproj, assembly: ShipForMe.Profiles }
+          - { name: trips, kind: dotnet, project: src/Services/Trips/ShipForMe.Trips.csproj, assembly: ShipForMe.Trips }
+          - { name: requests, kind: dotnet, project: src/Services/Requests/ShipForMe.Requests.csproj, assembly: ShipForMe.Requests }
+          - { name: matching, kind: dotnet, project: src/Services/Matching/ShipForMe.Matching.csproj, assembly: ShipForMe.Matching }
+          - { name: orders, kind: dotnet, project: src/Services/Orders/ShipForMe.Orders.csproj, assembly: ShipForMe.Orders }
+          - { name: payments, kind: dotnet, project: src/Services/Payments/ShipForMe.Payments.csproj, assembly: ShipForMe.Payments }
+          - { name: notifications, kind: dotnet, project: src/Services/Notifications/ShipForMe.Notifications.csproj, assembly: ShipForMe.Notifications }
+          - { name: media, kind: dotnet, project: src/Services/Media/ShipForMe.Media.csproj, assembly: ShipForMe.Media }
+          - { name: reviews, kind: dotnet, project: src/Services/Reviews/ShipForMe.Reviews.csproj, assembly: ShipForMe.Reviews }
+          - { name: disputes, kind: dotnet, project: src/Services/Disputes/ShipForMe.Disputes.csproj, assembly: ShipForMe.Disputes }
+          - { name: chat, kind: dotnet, project: src/Services/Chat/ShipForMe.Chat.csproj, assembly: ShipForMe.Chat }
+          - { name: fraud, kind: dotnet, project: src/Services/Fraud/ShipForMe.Fraud.csproj, assembly: ShipForMe.Fraud }
+          - { name: adminbff, kind: dotnet, project: src/Services/AdminBff/ShipForMe.AdminBff.csproj, assembly: ShipForMe.AdminBff }
+          - { name: gateway, kind: dotnet, project: src/Gateway/ShipForMe.Gateway/ShipForMe.Gateway.csproj, assembly: ShipForMe.Gateway }
+          - { name: web, kind: next, app: web }
+          - { name: admin, kind: next, app: admin }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Image name (GHCR requires lower case)
+        id: name
+        run: echo "image=$(echo "${IMAGE_PREFIX}-${{ matrix.name }}" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+      - name: Build and push (.NET)
+        if: matrix.kind == 'dotnet'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: src/Dockerfile
+          build-args: |
+            PROJECT=${{ matrix.project }}
+            ASSEMBLY=${{ matrix.assembly }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ${{ steps.name.outputs.image }}:latest
+            ${{ steps.name.outputs.image }}:sha-${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+      - name: Build and push (Next.js)
+        if: matrix.kind == 'next'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/Dockerfile
+          build-args: |
+            APP=${{ matrix.app }}
+            NEXT_PUBLIC_GATEWAY_URL=https://api.${{ inputs.domain }}
+            NEXT_PUBLIC_STORAGE_URL=https://files.${{ inputs.domain }}
+            NEXT_PUBLIC_SITE_URL=https://${{ matrix.app == 'admin' && 'admin' || 'app' }}.${{ inputs.domain }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ${{ steps.name.outputs.image }}:latest
+            ${{ steps.name.outputs.image }}:sha-${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}

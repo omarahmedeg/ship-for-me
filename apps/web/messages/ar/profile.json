@@ -1,0 +1,16 @@
+{
+  "title": "ملف العضو",
+  "verified": "هوية موثّقة",
+  "memberSince": "عضو منذ {date}",
+  "completed": "{count, plural, =0 {لا توجد عمليات تسليم بعد} one {تسليم واحد مكتمل} two {تسليمان مكتملان} few {# عمليات تسليم مكتملة} many {# عملية تسليم مكتملة} other {# عملية تسليم مكتملة}}",
+  "speaks": "يتحدث {languages}",
+  "reviewCount": "{count, plural, =0 {لا توجد تقييمات بعد} one {تقييم واحد} two {تقييمان} few {# تقييمات} many {# تقييمًا} other {# تقييم}}",
+  "about": "نبذة",
+  "breakdown": "توزيع التقييمات",
+  "reviews": "التقييمات",
+  "noReviews": "لا توجد تقييمات بعد",
+  "noReviewsHint": "تظهر التقييمات هنا بعد اكتمال الطلبات.",
+  "reviewedBy": "{name} · {role}",
+  "asTraveler": "كمسافر",
+  "asRequester": "كصاحب طلب"
+}

@@ -1,0 +1,42 @@
+{
+  "eyebrow": "Peer-to-peer delivery from abroad",
+  "headline": "Get anything from abroad, carried by travelers already on their way.",
+  "subhead": "Ask a verified traveler to bring an item in their spare luggage space, or earn by carrying one. Your payment stays in escrow until you confirm delivery.",
+  "ctaRequest": "Request an item",
+  "ctaTrip": "I'm travelling",
+  "searchLabel": "Search trips and requests",
+  "searchTitle": "Where are you sending from and to?",
+  "from": "From",
+  "to": "To",
+  "anywhere": "Anywhere",
+  "findTravelers": "Find travelers",
+  "findRequests": "Find requests",
+  "howTitle": "How it works",
+  "howSubtitle": "Two sides of one account. Switch between requesting and travelling whenever you like.",
+  "requesterTitle": "If you need an item",
+  "travelerTitle": "If you're travelling",
+  "steps": {
+    "r1": { "title": "Post what you need", "body": "Describe the item, where it's from, where it's going and what you'll pay the traveler." },
+    "r2": { "title": "Choose a traveler", "body": "Compare offers, check ratings and ID verification, then pay securely into escrow." },
+    "r3": { "title": "Receive and confirm", "body": "Meet the traveler, share your handover code, and release payment once you have your item." },
+    "t1": { "title": "Post your trip", "body": "Share your route, date and how much luggage space and what price per kg you offer." },
+    "t2": { "title": "Accept a request", "body": "Pick requests that fit, agree on the reward and buy the item once payment is in escrow." },
+    "t3": { "title": "Deliver and get paid", "body": "Hand over the item with the code. Your earnings arrive in your wallet to withdraw." }
+  },
+  "safeTitle": "Built so strangers can trust each other",
+  "safeSubtitle": "Every order is protected from the first payment to the final handover.",
+  "protect": {
+    "escrow": { "title": "Escrow payments", "body": "Money is held securely and released to the traveler only after delivery is confirmed." },
+    "verified": { "title": "Verified identities", "body": "Travelers can verify their ID so you know who you're dealing with." },
+    "code": { "title": "Handover codes", "body": "A one-time code proves the item reached the right person in person." },
+    "disputes": { "title": "Fair dispute resolution", "body": "If something goes wrong, our team reviews evidence from both sides." }
+  },
+  "feesNote": "A small service fee applies to requesters, and a commission on the traveler's reward.",
+  "learnSafety": "Learn more about safety",
+  "latestTrips": "Upcoming trips",
+  "latestRequests": "Recent requests",
+  "seeAll": "See all",
+  "finalTitle": "Ready to get started?",
+  "finalBody": "Create a free account and post a request or a trip in a few minutes.",
+  "finalCta": "Create your account"
+}

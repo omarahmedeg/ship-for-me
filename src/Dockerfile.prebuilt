@@ -1,0 +1,13 @@
+# Runtime-only image for output produced by `dotnet publish` (see scripts/publish-all.ps1).
+# Used for fast local iteration; CI and production use src/Dockerfile, which compiles inside the container.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+
+ARG ASSEMBLY
+COPY . .
+ENV ASSEMBLY=${ASSEMBLY} Urls=http://+:8080 DOTNET_EnableDiagnostics=0
+USER $APP_UID
+EXPOSE 8080
+HEALTHCHECK --interval=15s --timeout=3s --start-period=40s --retries=5 CMD curl -fsS http://localhost:8080/health/live || exit 1
+ENTRYPOINT ["sh", "-c", "exec dotnet \"${ASSEMBLY}.dll\" \"$@\"", "--"]

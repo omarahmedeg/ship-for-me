@@ -1,0 +1,51 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web
+spec:
+  tls:
+    - hosts: [staging.shipforme.app]
+      secretName: web-tls
+  rules:
+    - host: staging.shipforme.app
+      http:
+        paths:
+          - { path: /, pathType: Prefix, backend: { service: { name: web, port: { name: http } } } }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: api
+spec:
+  tls:
+    - hosts: [api.staging.shipforme.app]
+      secretName: api-tls
+  rules:
+    - host: api.staging.shipforme.app
+      http:
+        paths:
+          - { path: /, pathType: Prefix, backend: { service: { name: gateway, port: { name: http } } } }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: admin
+spec:
+  tls:
+    - hosts: [admin.staging.shipforme.app]
+      secretName: admin-tls
+  rules:
+    - host: admin.staging.shipforme.app
+      http:
+        paths:
+          - { path: /, pathType: Prefix, backend: { service: { name: admin, port: { name: http } } } }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shipforme-config
+data:
+  Cors__Origins__0: https://staging.shipforme.app
+  Cors__Origins__1: https://admin.staging.shipforme.app
+  App__WebBaseUrl: https://staging.shipforme.app
+  App__BaseUrl: https://staging.shipforme.app

@@ -1,0 +1,52 @@
+{
+  "title": "المحفظة",
+  "subtitle": "أرباحك من عمليات التوصيل المكتملة وعمليات السحب.",
+  "emptyTitle": "لا شيء هنا بعد",
+  "emptyHint": "عند إكمال توصيلة كمسافر تظهر أرباحك هنا.",
+  "available": "المتاح",
+  "pending": "معلّق في الضمان",
+  "inPayout": "قيد السحب",
+  "pendingExplained": "المبالغ المعلّقة محفوظة في الضمان لطلبات جارية، وتصبح متاحة عندما يؤكد صاحب الطلب الاستلام.",
+  "transactions": "المعاملات",
+  "noTransactions": "لا توجد معاملات بعد.",
+  "order": "الطلب",
+  "tx": {
+    "release": "دفعة التوصيل",
+    "refund": "استرداد",
+    "payout_request": "طلب سحب",
+    "payout_paid": "تم دفع السحب",
+    "payout_rejected": "تم إرجاع السحب",
+    "payout_cancelled": "تم إلغاء السحب",
+    "split": "تسوية النزاع"
+  },
+  "payouts": "عمليات السحب",
+  "noPayouts": "لا توجد عمليات سحب بعد.",
+  "withdraw": "سحب",
+  "withdrawHint": "تُراجَع عمليات السحب قبل دفعها. يجب توثيق هويتك.",
+  "currency": "العملة",
+  "amount": "المبلغ",
+  "availableHint": "المتاح: {amount}",
+  "method": "الطريقة",
+  "methods": {
+    "bank_transfer": "تحويل بنكي",
+    "paypal": "باي بال",
+    "wise": "وايز",
+    "instapay": "إنستاباي",
+    "vodafone_cash": "فودافون كاش"
+  },
+  "destination": "بيانات الحساب",
+  "destinationHint": {
+    "bank_transfer": "رقم الآيبان أو الحساب",
+    "paypal": "البريد الإلكتروني لحساب باي بال",
+    "wise": "البريد الإلكتروني لحساب وايز",
+    "instapay": "عنوان إنستاباي أو رقم الهاتف",
+    "vodafone_cash": "رقم هاتف فودافون كاش"
+  },
+  "payoutReview": "للأمان، يراجع فريقنا عمليات السحب وتُدفع عادةً خلال 1–2 يوم عمل.",
+  "cancel": "إلغاء",
+  "requestPayout": "طلب سحب",
+  "payoutRequested": "تم طلب السحب",
+  "cancelPayoutTitle": "إلغاء هذا السحب؟",
+  "cancelPayoutBody": "يعود المبلغ إلى رصيدك المتاح.",
+  "payoutCancelled": "تم إلغاء السحب"
+}

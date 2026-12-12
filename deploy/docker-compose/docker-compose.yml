@@ -1,0 +1,382 @@
+﻿# Ship For Me: complete local stack.
+#
+#   docker compose up -d --build                     # infrastructure + all services + gateway
+#   docker compose --profile observability up -d     # + Prometheus, Grafana, Jaeger, OpenTelemetry collector
+#   docker compose --profile scan up -d              # + ClamAV (set SCANNER_HOST=clamav on media)
+#
+# The API is available at http://localhost:5100 (gateway). Mail is caught by Mailpit at http://localhost:18025.
+# RabbitMQ UI: http://localhost:15674   MinIO console: http://localhost:19001   Seq logs: http://localhost:15341
+# Services run in the Development environment here (fake payment provider, seeded admin account).
+name: shipforme
+
+x-env: &env
+  ASPNETCORE_ENVIRONMENT: Development
+  Urls: http://+:8080
+  ConnectionStrings__Redis: redis:6379
+  RabbitMq__Host: rabbitmq
+  RabbitMq__Username: shipforme
+  RabbitMq__Password: ${RABBITMQ_PASSWORD:-shipforme}
+  Kafka__BootstrapServers: kafka:9092
+  Kafka__Enabled: "true"
+  Jwt__SigningKey: ${JWT_SIGNING_KEY:-local-only-signing-key-change-me-0123456789abcdef}
+  Database__AutoMigrate: "true"
+  Seq__ServerUrl: http://seq:80
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_ENDPOINT:-}
+  Cors__Origins__0: ${WEB_URL:-http://localhost:3000}
+  Cors__Origins__1: ${ADMIN_URL:-http://localhost:3001}
+
+x-service: &service
+  restart: unless-stopped
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+    rabbitmq: { condition: service_healthy }
+    kafka: { condition: service_healthy }
+
+services:
+  # ------------------------------------------------------------------ infrastructure
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports: ["${POSTGRES_PORT:-15432}:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    ports: ["${REDIS_PORT:-16379}:6379"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: shipforme
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-shipforme}
+    ports: ["${RABBITMQ_PORT:-15673}:5672", "${RABBITMQ_UI_PORT:-15674}:15672"]
+    volumes: [rabbitdata:/var/lib/rabbitmq]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  kafka:
+    image: apache/kafka:3.9.0
+    restart: unless-stopped
+    ports: ["29092:29092"]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: INTERNAL://:9092,EXTERNAL://:29092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,EXTERNAL://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_NUM_PARTITIONS: 3
+      KAFKA_LOG_RETENTION_HOURS: 168
+    volumes: [kafkadata:/var/lib/kafka/data]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+
+  minio:
+    image: ${MINIO_IMAGE:-minio/minio:latest}
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      MINIO_API_CORS_ALLOW_ORIGIN: ${WEB_URL:-http://localhost:3000}
+    ports: ["${MINIO_PORT:-19000}:9000", "${MINIO_CONSOLE_PORT:-19001}:9001"]
+    volumes: [miniodata:/data]
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports: ["${SMTP_PORT:-11025}:1025", "${MAILPIT_UI_PORT:-18025}:8025"]
+
+  seq:
+    image: datalust/seq:latest
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+    ports: ["${SEQ_PORT:-15341}:80"]
+    volumes: [seqdata:/data]
+
+  clamav:
+    image: clamav/clamav:1.4
+    profiles: ["scan"]
+    restart: unless-stopped
+    ports: ["${CLAMAV_PORT:-13310}:3310"]
+    volumes: [clamdata:/var/lib/clamav]
+
+  # ------------------------------------------------------------------ observability (optional)
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:latest
+    profiles: ["observability"]
+    command: ["--config=/etc/otel/config.yaml"]
+    volumes: ["./observability/otel-collector.yaml:/etc/otel/config.yaml:ro"]
+    ports: ["4317:4317", "4318:4318", "8889:8889"]
+
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    profiles: ["observability"]
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports: ["16686:16686"]
+
+  prometheus:
+    image: prom/prometheus:latest
+    profiles: ["observability"]
+    volumes: ["./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["9090:9090"]
+
+  grafana:
+    image: grafana/grafana:latest
+    profiles: ["observability"]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+    volumes: ["./observability/grafana-datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml:ro"]
+    ports: ["3030:3000"]
+
+  # ------------------------------------------------------------------ services
+  identity:
+    <<: *service
+    image: shipforme/identity:local
+    build:
+      context: ../..
+      dockerfile: src/Dockerfile
+      args: { PROJECT: src/Services/Identity/ShipForMe.Identity.csproj, ASSEMBLY: ShipForMe.Identity }
+    environment:
+      <<: *env
+      ConnectionStrings__Postgres: Host=postgres;Database=shipforme_identity;Username=postgres;Password=${POSTGRES_PASSWORD:-postgres}
+      App__WebBaseUrl: ${WEB_URL:-http://localhost:3000}
+      Seed__Admin__Email: ${SEED_ADMIN_EMAIL:-admin@shipforme.local}
+      Seed__Admin__Password: ${SEED_ADMIN_PASSWORD:-Admin#12345!}
+
+  profiles:
+    <<: *service
+    image: shipforme/profiles:local
+    build:
+      context: ../..
+      dockerfile: src/Dockerfile
+      args: { PROJECT: src/Services/Profiles/ShipForMe.Profiles.csproj, ASSEMBLY: ShipForMe.Profiles }
+    environment:
+      <<: *env
+      ConnectionStrings__Postgres: Host=postgres;Database=shipforme_profiles;Username=postgres;Password=${POSTGRES_PASSWORD:-postgres}
+      Kyc__DocumentHashSalt: ${KYC_HASH_SALT:-local-salt}
+
+  trips:
+    <<: *service
+    image: shipforme/trips:local
+    build:
+      context: ../..
+      dockerfile: src/Dockerfile
+      args: { PROJECT: src/Services/Trips/ShipForMe.Trips.csproj, ASSEMBLY: ShipForMe.Trips }
+    environment:
+      <<: *env
+      ConnectionStrings__Postgres: Host=postgres;Database=shipforme_trips;Username=postgres;Password=${POSTGRES_PASSWORD:-postgres}
+
+  requests:
+    <<: *service
+    image: shipforme/requests:local
+    build:
+      context: ../..
+      dockerfile: src/Dockerfile
+      args: { PROJECT: src/Services/Requests/ShipForMe.Requests.csproj, ASSEMBLY: ShipForMe.Requests }
+    environment:
+      <<: *env
+      ConnectionStrings__Postgres: Host=postgres;Database=shipforme_requests;Username=postgres;Password=${POSTGRES_PASSWORD:-postgres}
+
+  matching:
+    <<: *service
+    image: shipforme/matching:local
+    build:
+      context: ../..
+      dockerfile: src/Dockerfile
+      args: { PROJECT: src/Services/Matching/ShipForMe.Matching.csproj, ASSEMBLY: ShipForMe.Matching }
+    environment:
+      <<: *env
+      ConnectionStrings__Postgres: Host=postgres;Database=shipforme_matching;Username=postgres;Password=${POSTGRES_PASSWORD:-postgres}
+
+  orders:
+    <<: *service
+    image: shipforme/orders:local
+    build:
+      context: ../..
+      dockerfile: src/Dockerfile
+      args: { PROJECT: src/Services/Orders/ShipForMe.Orders.csproj, ASSEMBLY: ShipForMe.Orders }
+    environment:
+      <<: *env
+      ConnectionStrings__Postgres: Host=postgres;Database=shipforme_orders;Username=postgres;Password=${POSTGRES_PASSWORD:-postgres}
+
+  payments:
+    <<: *service
+    image: shipforme/payments:local
+    build:
+      context: ../..
+      dockerfile: src/Dockerfile
+      args: { PROJECT: src/Services/Payments/ShipForMe.Payments.csproj, ASSEMBLY: ShipForMe.Payments }
+    environment:
+      <<: *env
+      ConnectionStrings__Postgres: Host=postgres;Database=shipforme_payments;Username=postgres;Password=${POSTGRES_PASSWORD:-postgres}
+      Payments__Provider: ${PAYMENTS_PROVIDER:-fake}
+      Payments__Stripe__SecretKey: ${STRIPE_SECRET_KEY:-}
+      Payments__Stripe__PublishableKey: ${STRIPE_PUBLISHABLE_KEY:-}
+      Payments__Stripe__WebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
+
+  notifications:
+    <<: *service
+    image: shipforme/notifications:local
+    build:
+      context: ../..
+      dockerfile: src/Dockerfile
+      args: { PROJECT: src/Services/Notifications/ShipForMe.Notifications.csproj, ASSEMBLY: ShipForMe.Notifications }
+    environment:
+      <<: *env
+      ConnectionStrings__Postgres: Host=postgres;Database=shipforme_notifications;Username=postgres;Password=${POSTGRES_PASSWORD:-postgres}
+      App__BaseUrl: ${WEB_URL:-http://localhost:3000}
+      Email__Host: mailpit
+      Email__Port: "1025"
+      Email__UseTls: "false"
+
+  media:
+    <<: *service
+    image: shipforme/media:local
+    build:
+      context: ../..
+      dockerfile: src/Dockerfile
+      args: { PROJECT: src/Services/Media/ShipForMe.Media.csproj, ASSEMBLY: ShipForMe.Media }
+    environment:
+      <<: *env
+      ConnectionStrings__Postgres: Host=postgres;Database=shipforme_media;Username=postgres;Password=${POSTGRES_PASSWORD:-postgres}
+      Storage__ServiceUrl: http://minio:9000
+      Storage__PublicUrl: ${MINIO_PUBLIC_URL:-http://localhost:19000}
+      Storage__AccessKey: ${MINIO_ROOT_USER:-minioadmin}
+      Storage__SecretKey: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      Storage__ForcePathStyle: "true"
+      Storage__Bucket: shipforme-files
+      Scanner__AllowNoScanner: "true"
+
+  reviews:
+    <<: *service
+    image: shipforme/reviews:local
+    build:
+      context: ../..
+      dockerfile: src/Dockerfile
+      args: { PROJECT: src/Services/Reviews/ShipForMe.Reviews.csproj, ASSEMBLY: ShipForMe.Reviews }
+    environment:
+      <<: *env
+      ConnectionStrings__Postgres: Host=postgres;Database=shipforme_reviews;Username=postgres;Password=${POSTGRES_PASSWORD:-postgres}
+
+  disputes:
+    <<: *service
+    image: shipforme/disputes:local
+    build:
+      context: ../..
+      dockerfile: src/Dockerfile
+      args: { PROJECT: src/Services/Disputes/ShipForMe.Disputes.csproj, ASSEMBLY: ShipForMe.Disputes }
+    environment:
+      <<: *env
+      ConnectionStrings__Postgres: Host=postgres;Database=shipforme_disputes;Username=postgres;Password=${POSTGRES_PASSWORD:-postgres}
+
+  chat:
+    <<: *service
+    image: shipforme/chat:local
+    build:
+      context: ../..
+      dockerfile: src/Dockerfile
+      args: { PROJECT: src/Services/Chat/ShipForMe.Chat.csproj, ASSEMBLY: ShipForMe.Chat }
+    environment:
+      <<: *env
+      ConnectionStrings__Postgres: Host=postgres;Database=shipforme_chat;Username=postgres;Password=${POSTGRES_PASSWORD:-postgres}
+
+  fraud:
+    <<: *service
+    image: shipforme/fraud:local
+    build:
+      context: ../..
+      dockerfile: src/Dockerfile
+      args: { PROJECT: src/Services/Fraud/ShipForMe.Fraud.csproj, ASSEMBLY: ShipForMe.Fraud }
+    environment:
+      <<: *env
+      ConnectionStrings__Postgres: Host=postgres;Database=shipforme_fraud;Username=postgres;Password=${POSTGRES_PASSWORD:-postgres}
+      Kafka__Enabled: "true"
+
+  adminbff:
+    <<: *service
+    image: shipforme/adminbff:local
+    build:
+      context: ../..
+      dockerfile: src/Dockerfile
+      args: { PROJECT: src/Services/AdminBff/ShipForMe.AdminBff.csproj, ASSEMBLY: ShipForMe.AdminBff }
+    environment:
+      <<: *env
+      ConnectionStrings__Postgres: Host=postgres;Database=shipforme_admin;Username=postgres;Password=${POSTGRES_PASSWORD:-postgres}
+      Kafka__Enabled: "true"
+      RabbitManagement__Url: http://rabbitmq:15672
+      RabbitManagement__Username: shipforme
+      RabbitManagement__Password: ${RABBITMQ_PASSWORD:-shipforme}
+
+
+  gateway:
+    <<: *service
+    image: shipforme/gateway:local
+    build:
+      context: ../..
+      dockerfile: src/Dockerfile
+      args: { PROJECT: src/Gateway/ShipForMe.Gateway/ShipForMe.Gateway.csproj, ASSEMBLY: ShipForMe.Gateway }
+    ports: ["${GATEWAY_PORT:-5100}:8080"]
+    depends_on:
+      redis: { condition: service_healthy }
+      identity: { condition: service_started }
+    environment:
+      <<: *env
+      Services__identity: http://identity:8080
+      Services__profiles: http://profiles:8080
+      Services__trips: http://trips:8080
+      Services__requests: http://requests:8080
+      Services__matching: http://matching:8080
+      Services__orders: http://orders:8080
+      Services__payments: http://payments:8080
+      Services__notifications: http://notifications:8080
+      Services__media: http://media:8080
+      Services__reviews: http://reviews:8080
+      Services__disputes: http://disputes:8080
+      Services__chat: http://chat:8080
+      Services__fraud: http://fraud:8080
+      Services__adminbff: http://adminbff:8080
+
+volumes:
+  pgdata:
+  redisdata:
+  rabbitdata:
+  kafkadata:
+  miniodata:
+  seqdata:
+  clamdata:
+

@@ -1,0 +1,52 @@
+{
+  "title": "Wallet",
+  "subtitle": "Your earnings from completed deliveries, and withdrawals.",
+  "emptyTitle": "Nothing here yet",
+  "emptyHint": "When you complete a delivery as a traveler, your earnings appear here.",
+  "available": "Available",
+  "pending": "Pending in escrow",
+  "inPayout": "Being paid out",
+  "pendingExplained": "Pending amounts are held in escrow for orders in progress and become available once the requester confirms delivery.",
+  "transactions": "Transactions",
+  "noTransactions": "No transactions yet.",
+  "order": "Order",
+  "tx": {
+    "release": "Delivery payment",
+    "refund": "Refund",
+    "payout_request": "Withdrawal requested",
+    "payout_paid": "Withdrawal paid",
+    "payout_rejected": "Withdrawal returned",
+    "payout_cancelled": "Withdrawal cancelled",
+    "split": "Dispute settlement"
+  },
+  "payouts": "Withdrawals",
+  "noPayouts": "No withdrawals yet.",
+  "withdraw": "Withdraw",
+  "withdrawHint": "Withdrawals are reviewed before they're paid. Your identity must be verified.",
+  "currency": "Currency",
+  "amount": "Amount",
+  "availableHint": "Available: {amount}",
+  "method": "Method",
+  "methods": {
+    "bank_transfer": "Bank transfer",
+    "paypal": "PayPal",
+    "wise": "Wise",
+    "instapay": "InstaPay",
+    "vodafone_cash": "Vodafone Cash"
+  },
+  "destination": "Account details",
+  "destinationHint": {
+    "bank_transfer": "IBAN or account number",
+    "paypal": "PayPal email address",
+    "wise": "Wise email address",
+    "instapay": "InstaPay address or phone number",
+    "vodafone_cash": "Vodafone Cash phone number"
+  },
+  "payoutReview": "For security, withdrawals are reviewed by our team and usually paid within 1–2 business days.",
+  "cancel": "Cancel",
+  "requestPayout": "Request withdrawal",
+  "payoutRequested": "Withdrawal requested",
+  "cancelPayoutTitle": "Cancel this withdrawal?",
+  "cancelPayoutBody": "The money returns to your available balance.",
+  "payoutCancelled": "Withdrawal cancelled"
+}

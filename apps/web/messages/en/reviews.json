@@ -1,0 +1,16 @@
+{
+  "title": "Reviews",
+  "yourReview": "Your review",
+  "theirReview": "Their review",
+  "theirsHidden": "Their review is hidden until you've both reviewed, or the review window closes.",
+  "doubleBlind": "Reviews are revealed only after both of you have submitted, so honest feedback can't be punished.",
+  "rate": "Rating",
+  "comment": "Comment (optional)",
+  "commentHint": "Don't include phone numbers, emails or links.",
+  "submit": "Submit review",
+  "thanks": "Thanks for your review",
+  "noReviews": "No reviews yet",
+  "fromReviewer": "from {name}",
+  "asTraveler": "As traveler",
+  "asRequester": "As requester"
+}

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>ShipForMe.Contracts</RootNamespace>
+    <Description>Versioned integration-event and command contracts shared by all Ship-for-me services. Additive changes only.</Description>
+  </PropertyGroup>
+</Project>

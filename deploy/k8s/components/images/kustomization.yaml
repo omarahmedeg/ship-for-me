@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+
+# One tag for every image so a release is one unit. CI runs `kustomize edit set image` per overlay, or edits newTag here.
+images:
+  - { name: shipforme/identity, newName: ghcr.io/your-org/shipforme-identity, newTag: latest }
+  - { name: shipforme/profiles, newName: ghcr.io/your-org/shipforme-profiles, newTag: latest }
+  - { name: shipforme/trips, newName: ghcr.io/your-org/shipforme-trips, newTag: latest }
+  - { name: shipforme/requests, newName: ghcr.io/your-org/shipforme-requests, newTag: latest }
+  - { name: shipforme/matching, newName: ghcr.io/your-org/shipforme-matching, newTag: latest }
+  - { name: shipforme/orders, newName: ghcr.io/your-org/shipforme-orders, newTag: latest }
+  - { name: shipforme/payments, newName: ghcr.io/your-org/shipforme-payments, newTag: latest }
+  - { name: shipforme/notifications, newName: ghcr.io/your-org/shipforme-notifications, newTag: latest }
+  - { name: shipforme/media, newName: ghcr.io/your-org/shipforme-media, newTag: latest }
+  - { name: shipforme/reviews, newName: ghcr.io/your-org/shipforme-reviews, newTag: latest }
+  - { name: shipforme/disputes, newName: ghcr.io/your-org/shipforme-disputes, newTag: latest }
+  - { name: shipforme/chat, newName: ghcr.io/your-org/shipforme-chat, newTag: latest }
+  - { name: shipforme/fraud, newName: ghcr.io/your-org/shipforme-fraud, newTag: latest }
+  - { name: shipforme/adminbff, newName: ghcr.io/your-org/shipforme-adminbff, newTag: latest }
+  - { name: shipforme/gateway, newName: ghcr.io/your-org/shipforme-gateway, newTag: latest }
+  - { name: shipforme/web, newName: ghcr.io/your-org/shipforme-web, newTag: latest }
+  - { name: shipforme/admin, newName: ghcr.io/your-org/shipforme-admin, newTag: latest }
+

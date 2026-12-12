@@ -1,0 +1,43 @@
+{
+  "title": "Disputes",
+  "subtitle": "If something goes wrong with an order, our team steps in. Payment stays in escrow until it's resolved.",
+  "detailTitle": "Dispute",
+  "empty": "No disputes",
+  "emptyHint": "If you ever have a problem with an order, you can report it from the order page.",
+  "openedOn": "Opened {date}",
+  "overdue": "Response overdue",
+  "openDispute": "Report a problem",
+  "openSubtitle": "Tell us what happened. Both sides can add evidence and our team decides fairly.",
+  "beforeOpening": "Try messaging the other person first, since most issues are solved quickly that way. Opening a dispute freezes the payment until our team decides.",
+  "reason": "What went wrong?",
+  "reasons": {
+    "item_not_received": "I didn't receive the item",
+    "item_not_as_described": "The item isn't as described",
+    "item_damaged": "The item arrived damaged",
+    "wrong_item": "I received the wrong item",
+    "traveler_unresponsive": "The traveler isn't responding",
+    "requester_unresponsive": "The requester isn't responding",
+    "handover_problem": "A problem with the handover",
+    "other": "Something else"
+  },
+  "whatHappened": "What happened?",
+  "whatHappenedHint": "Be specific: dates, what was agreed, what you expected. At least 20 characters.",
+  "evidence": "Evidence (photos, receipts, up to 5)",
+  "opened": "Dispute opened",
+  "viewOrder": "View order",
+  "resolvedTitle": "Resolved",
+  "resolutions": {
+    "ReleaseToTraveler": "Payment was released to the traveler.",
+    "RefundRequester": "The requester was refunded in full.",
+    "Split": "The payment was split between both parties."
+  },
+  "refundOf": "refund {amount}",
+  "inReview": "Our team is reviewing this case. We aim to respond by {date}.",
+  "conversation": "Conversation",
+  "supportTeam": "Support team",
+  "you": "You",
+  "otherParty": "Other party",
+  "evidenceFile": "Evidence",
+  "reply": "Add a message or evidence",
+  "send": "Send"
+}

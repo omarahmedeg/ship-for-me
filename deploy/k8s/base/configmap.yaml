@@ -1,0 +1,57 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shipforme-config
+  labels:
+    app.kubernetes.io/name: shipforme-config
+    app.kubernetes.io/part-of: shipforme
+    app.kubernetes.io/component: config
+data:
+  ASPNETCORE_ENVIRONMENT: Production
+  Urls: http://+:8080
+  Database__AutoMigrate: "false"
+  Security__RequireStaffTwoFactor: "true"
+  WebPush__Subject: mailto:support@example.com
+  DOTNET_gcServer: "0"
+  DOTNET_EnableDiagnostics: "0"
+  RabbitMq__Host: rabbitmq.example.internal
+  RabbitMq__Username: shipforme
+  RabbitMq__VirtualHost: /
+  RabbitMq__UseTls: "true"
+  RabbitMq__QuorumQueues: "true"
+  Kafka__Enabled: "true"
+  Kafka__BootstrapServers: kafka.example.internal:9093
+  Kafka__SecurityProtocol: SaslSsl
+  Cors__Origins__0: https://web.example.com
+  Cors__Origins__1: https://admin.example.com
+  App__WebBaseUrl: https://web.example.com
+  App__BaseUrl: https://web.example.com
+  Payments__Provider: stripe
+  Storage__ServiceUrl: https://s3.eu-west-1.amazonaws.com
+  Storage__PublicUrl: ""
+  Storage__Region: eu-west-1
+  Storage__Bucket: shipforme-files-prod
+  Storage__ForcePathStyle: "false"
+  Scanner__Host: clamav.example.internal
+  Scanner__Port: "3310"
+  Scanner__AllowNoScanner: "false"
+  Email__Host: smtp.example.com
+  Email__Port: "587"
+  Email__UseTls: "true"
+  Email__FromAddress: no-reply@example.com
+  RabbitManagement__Url: https://rabbitmq.example.internal:15671
+  RabbitManagement__Username: shipforme
+  Services__identity: http://identity
+  Services__profiles: http://profiles
+  Services__trips: http://trips
+  Services__requests: http://requests
+  Services__matching: http://matching
+  Services__orders: http://orders
+  Services__payments: http://payments
+  Services__notifications: http://notifications
+  Services__media: http://media
+  Services__reviews: http://reviews
+  Services__disputes: http://disputes
+  Services__chat: http://chat
+  Services__fraud: http://fraud
+  Services__adminbff: http://adminbff

@@ -1,0 +1,10 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: shipforme-staging
+
+# Database migration Jobs. Apply (and wait for) these before rolling out new service images.
+resources:
+  - ../../../base/migrations
+
+components:
+  - ../../../components/images

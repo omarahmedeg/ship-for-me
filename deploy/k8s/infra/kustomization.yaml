@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# In-cluster stateful dependencies for the free single-node deployment (k3s on Oracle Always Free, or kind for local tests).
+# Production uses managed PostgreSQL / Redis / RabbitMQ / Kafka / S3 instead (see deploy/k8s/README.md).
+resources:
+  - postgres.yaml
+  - redis.yaml
+  - rabbitmq.yaml
+  - kafka.yaml
+  - s3.yaml
+  - mailpit.yaml

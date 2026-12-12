@@ -1,0 +1,79 @@
+﻿# Fast local builds: docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml up -d --build
+# Run scripts/publish-all.ps1 first. The build context is just the published folder, so it is quick.
+services:
+  identity:
+    build:
+      context: ../../artifacts/publish/identity
+      dockerfile: ../../../src/Dockerfile.prebuilt
+      args: { ASSEMBLY: ShipForMe.Identity }
+  profiles:
+    build:
+      context: ../../artifacts/publish/profiles
+      dockerfile: ../../../src/Dockerfile.prebuilt
+      args: { ASSEMBLY: ShipForMe.Profiles }
+  trips:
+    build:
+      context: ../../artifacts/publish/trips
+      dockerfile: ../../../src/Dockerfile.prebuilt
+      args: { ASSEMBLY: ShipForMe.Trips }
+  requests:
+    build:
+      context: ../../artifacts/publish/requests
+      dockerfile: ../../../src/Dockerfile.prebuilt
+      args: { ASSEMBLY: ShipForMe.Requests }
+  matching:
+    build:
+      context: ../../artifacts/publish/matching
+      dockerfile: ../../../src/Dockerfile.prebuilt
+      args: { ASSEMBLY: ShipForMe.Matching }
+  orders:
+    build:
+      context: ../../artifacts/publish/orders
+      dockerfile: ../../../src/Dockerfile.prebuilt
+      args: { ASSEMBLY: ShipForMe.Orders }
+  payments:
+    build:
+      context: ../../artifacts/publish/payments
+      dockerfile: ../../../src/Dockerfile.prebuilt
+      args: { ASSEMBLY: ShipForMe.Payments }
+  notifications:
+    build:
+      context: ../../artifacts/publish/notifications
+      dockerfile: ../../../src/Dockerfile.prebuilt
+      args: { ASSEMBLY: ShipForMe.Notifications }
+  media:
+    build:
+      context: ../../artifacts/publish/media
+      dockerfile: ../../../src/Dockerfile.prebuilt
+      args: { ASSEMBLY: ShipForMe.Media }
+  reviews:
+    build:
+      context: ../../artifacts/publish/reviews
+      dockerfile: ../../../src/Dockerfile.prebuilt
+      args: { ASSEMBLY: ShipForMe.Reviews }
+  disputes:
+    build:
+      context: ../../artifacts/publish/disputes
+      dockerfile: ../../../src/Dockerfile.prebuilt
+      args: { ASSEMBLY: ShipForMe.Disputes }
+  chat:
+    build:
+      context: ../../artifacts/publish/chat
+      dockerfile: ../../../src/Dockerfile.prebuilt
+      args: { ASSEMBLY: ShipForMe.Chat }
+  fraud:
+    build:
+      context: ../../artifacts/publish/fraud
+      dockerfile: ../../../src/Dockerfile.prebuilt
+      args: { ASSEMBLY: ShipForMe.Fraud }
+  adminbff:
+    build:
+      context: ../../artifacts/publish/adminbff
+      dockerfile: ../../../src/Dockerfile.prebuilt
+      args: { ASSEMBLY: ShipForMe.AdminBff }
+  gateway:
+    build:
+      context: ../../artifacts/publish/gateway
+      dockerfile: ../../../src/Dockerfile.prebuilt
+      args: { ASSEMBLY: ShipForMe.Gateway }
+
