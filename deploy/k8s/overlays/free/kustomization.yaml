@@ -24,6 +24,13 @@ patches:
   - target: { kind: Deployment }
     patch: |-
       - { op: replace, path: /spec/replicas, value: 1 }
+  # 17 services x 100m CPU plus the in-cluster dependencies do not fit on 2 vCPUs, and a surge pod during a rollout never
+  # schedules. Request little CPU (usage is bursty, memory is the real limit) and replace pods in place.
+  - target: { kind: Deployment }
+    patch: |-
+      - { op: replace, path: /spec/template/spec/containers/0/resources/requests/cpu, value: 30m }
+      - { op: replace, path: /spec/strategy/rollingUpdate/maxSurge, value: 0 }
+      - { op: replace, path: /spec/strategy/rollingUpdate/maxUnavailable, value: 1 }
   - target: { kind: PodDisruptionBudget }
     patch: |-
       - { op: replace, path: /spec/minAvailable, value: 0 }
