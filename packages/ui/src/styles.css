@@ -2,8 +2,9 @@
 
 /* Ship For Me design tokens. Colours are semantic so dark mode and the admin console can re-skin them. */
 @theme {
-  --font-sans: "Inter", "Noto Sans Arabic", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Plus Jakarta Sans", "Noto Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  /* The --font-* variables are set by next/font in each app's root layout (self-hosted, so nothing is fetched at runtime). */
+  --font-sans: var(--font-inter), var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
 
   --color-ink: #0b1f3a;
   --color-ink-soft: #3b4a63;

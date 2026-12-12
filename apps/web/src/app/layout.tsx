@@ -7,7 +7,12 @@ import { SiteFooter } from "@/components/site-footer";
 import { MobileNav } from "@/components/mobile-nav";
 import { getCurrentUser } from "@/lib/session-server";
 import { RTL, type Locale } from "@/i18n/request";
+import { Inter, Noto_Sans_Arabic, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
+const arabic = Noto_Sans_Arabic({ subsets: ["arabic"], variable: "--font-arabic", display: "swap" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const tm = await getTranslations("meta");
@@ -26,7 +31,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const t = await getTranslations("common");
 
   return (
-    <html lang={locale} dir={RTL.includes(locale as Locale) ? "rtl" : "ltr"}>
+    <html lang={locale} dir={RTL.includes(locale as Locale) ? "rtl" : "ltr"} className={`${inter.variable} ${jakarta.variable} ${arabic.variable}`}>
       <body className="flex min-h-dvh flex-col">
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2">
           {t("skipToContent")}
