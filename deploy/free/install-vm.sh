@@ -5,7 +5,7 @@
 #   sudo ACME_EMAIL=you@example.com bash deploy/free/install-vm.sh
 set -euo pipefail
 
-: "${ACME_EMAIL:?set ACME_EMAIL (Let's Encrypt sends expiry warnings there)}"
+: "${ACME_EMAIL:?set ACME_EMAIL (Lets Encrypt sends expiry warnings there)}"
 CERT_MANAGER_VERSION="${CERT_MANAGER_VERSION:-v1.17.2}"
 
 if [[ $EUID -ne 0 ]]; then echo "run with sudo" >&2; exit 1; fi
@@ -57,8 +57,8 @@ kubectl apply -f "https://github.com/cert-manager/cert-manager/releases/download
 kubectl -n cert-manager rollout status deploy/cert-manager deploy/cert-manager-webhook deploy/cert-manager-cainjector --timeout=300s
 
 # The webhook needs a few seconds after it is "ready" before it accepts issuers.
-for i in $(seq 1 20); do
-  if cat <<EOF | kubectl apply -f - 2>/dev/null; then break; fi
+issuer_yaml() {
+  cat <<EOF
 apiVersion: cert-manager.io/v1
 kind: ClusterIssuer
 metadata:
@@ -71,6 +71,9 @@ spec:
     solvers:
       - http01: { ingress: { ingressClassName: traefik } }
 EOF
+}
+for i in $(seq 1 20); do
+  if issuer_yaml | kubectl apply -f - 2>/dev/null; then break; fi
   sleep 5
 done
 kubectl get clusterissuer letsencrypt
