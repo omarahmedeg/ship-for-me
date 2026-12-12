@@ -20,7 +20,7 @@ patches:
   - target: { kind: HorizontalPodAutoscaler }
     patch: |-
       - { op: replace, path: /spec/minReplicas, value: 1 }
-      - { op: replace, path: /spec/maxReplicas, value: 2 }
+      - { op: replace, path: /spec/maxReplicas, value: 1 }   # with 30m CPU requests the autoscaler saw 90%+ and doubled everything, exhausting the node's memory
   - target: { kind: Deployment }
     patch: |-
       - { op: replace, path: /spec/replicas, value: 1 }

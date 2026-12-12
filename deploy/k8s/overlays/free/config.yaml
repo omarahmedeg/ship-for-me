@@ -15,7 +15,7 @@ data:
   RabbitManagement__Url: http://rabbitmq:15672
   RabbitManagement__Username: shipforme
 
-  Kafka__Enabled: "true"
+  Kafka__Enabled: "false"   # nothing consumes the stream; skipping Kafka saves ~350 MB of the 8 GB node
   Kafka__BootstrapServers: kafka:9092
   Kafka__SecurityProtocol: Plaintext
 
