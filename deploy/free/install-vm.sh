@@ -50,6 +50,10 @@ fi
 export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 
 echo "waiting for the node..."
+for i in $(seq 1 60); do
+  if [[ -n "$(kubectl get nodes -o name 2>/dev/null)" ]]; then break; fi
+  sleep 2
+done
 kubectl wait --for=condition=Ready node --all --timeout=180s
 
 # ---- cert-manager + Let's Encrypt -----------------------------------------------------------------------------------
