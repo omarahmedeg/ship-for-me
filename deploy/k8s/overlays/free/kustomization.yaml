@@ -17,10 +17,14 @@ patches:
   - path: config.yaml
   - path: ingress.yaml
   - path: network-policies.yaml
+  # Autoscaler on a 2 vCPU / 8 GB node doubles pods and OOMs the box. Remove HPAs entirely on free.
   - target: { kind: HorizontalPodAutoscaler }
     patch: |-
-      - { op: replace, path: /spec/minReplicas, value: 1 }
-      - { op: replace, path: /spec/maxReplicas, value: 1 }   # with 30m CPU requests the autoscaler saw 90%+ and doubled everything, exhausting the node's memory
+      $patch: delete
+      apiVersion: autoscaling/v2
+      kind: HorizontalPodAutoscaler
+      metadata:
+        name: unused
   - target: { kind: Deployment }
     patch: |-
       - { op: replace, path: /spec/replicas, value: 1 }

@@ -25,11 +25,14 @@ export function LoginForm({ next }: { next: string }) {
   const [needsCode, setNeedsCode] = useState(false);
   const [useRecovery, setUseRecovery] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [errorCode, setErrorCode] = useState<string | null>(null);
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { email: "", password: "", code: "" } });
   const { register, handleSubmit, formState } = form;
+  const signUpHref = `/register${next !== "/dashboard" ? `?next=${encodeURIComponent(next)}` : ""}`;
 
   async function onSubmit(values: Values) {
     setError(null);
+    setErrorCode(null);
     const res = await fetch("/api/auth/login", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -44,6 +47,7 @@ export function LoginForm({ next }: { next: string }) {
     if (!res.ok) {
       const err = new ApiError(res.status, data.code ?? "error", data.detail ?? data.title ?? "");
       setError(te.has(err.code) ? te(err.code) : err.message || te("generic"));
+      setErrorCode(err.code);
       return;
     }
     if (data.requiresTwoFactor) {
@@ -62,7 +66,18 @@ export function LoginForm({ next }: { next: string }) {
           <p className="mt-1 text-sm text-muted">{needsCode ? (useRecovery ? t("recoveryHint") : t("twoFactorHint")) : t("loginSubtitle")}</p>
         </div>
 
-        {error && <Alert tone="danger">{error}</Alert>}
+        {error && (
+          <Alert tone="danger">
+            {error}
+            {errorCode === "invalid_credentials" && (
+              <>
+                {" "}
+                {t("invalidCredentialsHint")}{" "}
+                <Link href={signUpHref} className="font-semibold underline">{t("register")}</Link>
+              </>
+            )}
+          </Alert>
+        )}
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
           {!needsCode ? (
@@ -105,7 +120,7 @@ export function LoginForm({ next }: { next: string }) {
 
         <p className="text-center text-sm text-muted">
           {t("noAccount")}{" "}
-          <Link href={`/register${next !== "/dashboard" ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-semibold text-brand-600 hover:underline">
+          <Link href={signUpHref} className="font-semibold text-brand-600 hover:underline">
             {t("register")}
           </Link>
         </p>

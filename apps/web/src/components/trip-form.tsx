@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useTranslations } from "next-intl";
-import { Button, Card, CardBody, Field, Input, Select, Textarea, toast } from "@shipforme/ui";
-import { api, type Trip } from "@shipforme/api-client";
+import { Alert, Button, Card, CardBody, Field, Input, Select, Textarea, toast } from "@shipforme/ui";
+import { ApiError, api, type Trip } from "@shipforme/api-client";
 import { CountrySelect } from "./country-select";
 import { useApiError } from "@/lib/forms";
 import { CURRENCIES } from "@/lib/format";
@@ -37,8 +38,11 @@ const toLocalInput = (iso?: string | null) => (iso ? new Date(new Date(iso).getT
 
 export function TripForm({ trip }: { trip?: Trip }) {
   const t = useTranslations("trips");
+  const te = useTranslations("errors");
+  const tk = useTranslations("kyc");
   const router = useRouter();
   const apiError = useApiError();
+  const [gateError, setGateError] = useState<"kyc_required_trip" | "account_setup" | "account_suspended" | null>(null);
   const { register, handleSubmit, setError, formState } = useForm<FormInput, unknown, FormOutput>({
     resolver: zodResolver(schema),
     defaultValues: trip
@@ -53,6 +57,7 @@ export function TripForm({ trip }: { trip?: Trip }) {
   const msg = (e?: { message?: string; type?: string }) => (!e ? undefined : e.type === "server" ? e.message : t(`error_${e.message && ["same", "future", "after"].includes(e.message) ? e.message : "invalid"}`));
 
   async function onSubmit(v: FormOutput) {
+    setGateError(null);
     const body = {
       ...v,
       departureAt: new Date(v.departureAt).toISOString(),
@@ -65,12 +70,23 @@ export function TripForm({ trip }: { trip?: Trip }) {
       router.push(`/trips/${saved.id}`);
       router.refresh();
     } catch (e) {
+      if (e instanceof ApiError && (e.code === "kyc_required_trip" || e.code === "account_setup" || e.code === "account_suspended")) {
+        setGateError(e.code);
+        return;
+      }
       apiError(e, setError);
     }
   }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
+      {gateError === "kyc_required_trip" && (
+        <Alert tone="warning" title={te("kyc_required_trip")}>
+          {tk("nudgeBody")} <Link href="/kyc" className="font-semibold underline">{tk("nudgeAction")}</Link>
+        </Alert>
+      )}
+      {gateError === "account_setup" && <Alert tone="warning">{te("account_setup")}</Alert>}
+      {gateError === "account_suspended" && <Alert tone="danger">{te("account_suspended")}</Alert>}
       <Card>
         <CardBody className="grid gap-4 p-6 sm:grid-cols-2">
           <h2 className="text-base font-semibold sm:col-span-2">{t("formRoute")}</h2>

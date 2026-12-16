@@ -22,13 +22,14 @@ public sealed class RequestService(
     public async Task<RequestDto> CreateAsync(Guid requesterId, RequestBody body, CancellationToken ct)
     {
         var requester = await db.Requesters.AsNoTracking().SingleOrDefaultAsync(r => r.UserId == requesterId, ct)
-                        ?? throw AppException.Forbidden("Your account is still being set up. Please try again in a moment.");
-        if (requester.IsBlocked) throw AppException.Forbidden("This account has been suspended.");
+                        ?? throw new AppException(403, "account_setup", "Your account is still being set up. Please try again in a moment.");
+        if (requester.IsBlocked) throw new AppException(403, "account_suspended", "This account has been suspended.");
 
         await GuardContentAsync(requesterId, body, ct);
 
+        // Distinct code (not generic "forbidden") so the UI can send the user to identity verification.
         if (body.ItemPrice > KycRequiredAboveItemPrice && !requester.KycVerified)
-            throw AppException.Forbidden($"Verify your identity to request items worth more than {KycRequiredAboveItemPrice:0}.");
+            throw new AppException(403, "kyc_required_request", $"Verify your identity to request items worth more than {KycRequiredAboveItemPrice:0}.");
 
         var open = await db.Requests.CountAsync(r => r.RequesterId == requesterId && (r.Status == "Open" || r.Status == "Matched"), ct);
         if (open >= MaxOpenRequestsPerUser)

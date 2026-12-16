@@ -1,5 +1,9 @@
 # Architecture
 
+![Ship For Me system design](images/architecture.jpg)
+
+The diagram matches the running design: **Next.js → YARP gateway → services**, with **RabbitMQ** for domain events, **Kafka** for fraud/audit streams, **Redis** for cache/limits/locks/SignalR, **Postgres per service**, and **S3/MinIO** for media.
+
 ## Services
 
 | Service | Owns | Notable behavior |

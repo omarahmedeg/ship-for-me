@@ -6,22 +6,66 @@ A peer-to-peer luggage-delivery marketplace. **Travelers** with spare luggage sp
 - **Frontend**: Next.js 16 / React 19 / Tailwind 4. Customer app (English + Arabic with RTL) and a staff console.
 - **Ops**: Docker, Kubernetes (Kustomize), GitHub Actions, OpenTelemetry, Prometheus/Grafana/Jaeger/Seq.
 
+![Ship For Me system design](docs/images/architecture.jpg)
+
+**Actual design (same as the diagram):**
+
+| Path | What happens |
+| --- | --- |
+| **Sync HTTP** | Next.js web/admin → **YARP gateway** → one of the 14 services |
+| **Realtime** | Browser SignalR → gateway → Chat / Notifications (Redis backplane) |
+| **RabbitMQ** | Main async bus: domain events/commands via MassTransit + outbox/inbox |
+| **Kafka** | Replayable streams (orders/payments/… → Fraud; OpenSearch indexer is optional/deferred) |
+| **Redis** | Cache, rate limits, locks, token denylist, Data Protection keys, SignalR |
+| **PostgreSQL** | One database per service (no shared DB reads) |
+| **S3 / MinIO** | Media uploads (KYC, receipts, chat files) |
+
+Compact Mermaid of the same design:
+
 ```mermaid
 flowchart LR
-  subgraph Browser
-    W[web :3000]
-    A[admin :3001]
+  subgraph Clients
+    Web[Next.js Web]
+    Admin[Next.js Admin]
   end
-  W -- "/api/v1/* (bearer from httpOnly cookie)" --> G[Gateway · YARP]
-  A --> G
-  W -. "SignalR (chat, notifications)" .-> G
-  G --> I[Identity] & P[Profiles/KYC] & T[Trips] & R[Requests] & M[Matching/Offers]
-  G --> O[Orders] & PAY[Payments] & N[Notifications] & MED[Media] & REV[Reviews]
-  G --> D[Disputes] & C[Chat] & F[Fraud] & AB[AdminBff]
-  O <-->|events| PAY
-  subgraph Infra
-    PG[(PostgreSQL ×14)]; RMQ{{RabbitMQ}}; K{{Kafka}}; RED[(Redis)]; S3[(S3/MinIO)]
+
+  GW[YARP API Gateway]
+
+  subgraph Domain
+    Id[Identity]
+    Pr[Profiles/KYC]
+    Tr[Trips]
+    Rq[Requests]
+    Mt[Matching/Offers]
+    Or[Orders]
+    Pay[Payments/Escrow]
+    Ch[Chat]
+    Rv[Reviews]
+    Ds[Disputes]
+    Nt[Notifications]
+    Md[Media]
+    Fr[Fraud/Risk]
+    Ab[Admin BFF]
   end
+
+  RMQ{{RabbitMQ<br/>domain events}}
+  KF{{Kafka<br/>fraud/audit streams}}
+  RD[(Redis)]
+  PG[(PostgreSQL ×14)]
+  S3[(S3 / MinIO)]
+
+  Web --> GW
+  Admin --> GW
+  Web -.->|SignalR| GW
+  GW --> Domain
+
+  Domain <--> RMQ
+  Or & Pay & Ch --> KF
+  KF --> Fr
+  Domain --> RD
+  GW --> RD
+  Domain --> PG
+  Md --> S3
 ```
 
 More detail: [architecture](docs/architecture.md), [decision records](docs/adr), [threat model](docs/security/threat-model.md), [runbooks](docs/runbooks), [production checklist](docs/production-checklist.md).

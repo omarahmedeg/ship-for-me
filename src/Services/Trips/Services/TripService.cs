@@ -19,10 +19,11 @@ public sealed class TripService(
     public async Task<TripDto> CreateAsync(Guid travelerId, TripRequest req, CancellationToken ct)
     {
         var traveler = await db.Travelers.AsNoTracking().SingleOrDefaultAsync(t => t.UserId == travelerId, ct)
-                       ?? throw AppException.Forbidden("Your account is still being set up. Please try again in a moment.");
-        if (traveler.IsBlocked) throw AppException.Forbidden("This account has been suspended.");
+                       ?? throw new AppException(403, "account_setup", "Your account is still being set up. Please try again in a moment.");
+        if (traveler.IsBlocked) throw new AppException(403, "account_suspended", "This account has been suspended.");
+        // Distinct codes (not the generic "forbidden") so the UI can explain what to do and link to verification.
         if (!traveler.KycVerified)
-            throw AppException.Forbidden("Verify your identity before publishing a trip.");
+            throw new AppException(403, "kyc_required_trip", "Verify your identity before publishing a trip.");
 
         var active = await db.Trips.CountAsync(t => t.TravelerId == travelerId && (t.Status == "Active" || t.Status == "Full"), ct);
         if (active >= MaxActiveTripsPerUser)

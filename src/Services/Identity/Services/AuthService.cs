@@ -104,6 +104,10 @@ public sealed class AuthService(
 
     // ------------------------------------------------------------------ login / tokens
 
+    // Same error for "no such email" and "wrong password" (no account enumeration). It has its own code so the UI can say
+    // "incorrect email or password" and point to sign-up, instead of the generic 401 "session expired" message.
+    private static AppException InvalidCredentials() => new(401, "invalid_credentials", "Email or password is incorrect.");
+
     public async Task<AuthResponse> LoginAsync(LoginRequest req, ClientInfo client, CancellationToken ct)
     {
         var email = NormalizeEmail(req.Email);
@@ -118,7 +122,7 @@ public sealed class AuthService(
         {
             FailedLogin(null, email);
             await db.SaveChangesAsync(ct);
-            throw AppException.Unauthorized("Email or password is incorrect.");
+            throw InvalidCredentials();
         }
 
         if (user.IsBlocked)
@@ -132,7 +136,7 @@ public sealed class AuthService(
             await users.AccessFailedAsync(user);
             FailedLogin(user.Id, email);
             await db.SaveChangesAsync(ct);
-            throw AppException.Unauthorized("Email or password is incorrect.");
+            throw InvalidCredentials();
         }
 
         if (RequireConfirmedEmail && !user.EmailConfirmed)

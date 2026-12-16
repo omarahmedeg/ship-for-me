@@ -5,3 +5,9 @@ namespace: shipforme
 # Databases, cache, brokers and object storage that run inside the cluster. Applied first by deploy/free/deploy.sh.
 resources:
   - ../../../infra
+
+patches:
+  # Free single-node: nothing consumes Kafka streams; keep it scaled to 0 (~350 MB RAM).
+  - target: { kind: StatefulSet, name: kafka }
+    patch: |-
+      - { op: replace, path: /spec/replicas, value: 0 }
