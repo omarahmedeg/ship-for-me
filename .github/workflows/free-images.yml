@@ -9,6 +9,9 @@ on:
       domain:
         description: "Base domain, e.g. shipforme.duckdns.org (app., api., admin. and files. are created under it)"
         required: true
+  # Pushing a tag such as free-2026-12-24 builds the same images for the live free deployment.
+  push:
+    tags: ["free-*"]
 
 concurrency:
   group: free-images
@@ -82,9 +85,9 @@ jobs:
           file: apps/Dockerfile
           build-args: |
             APP=${{ matrix.app }}
-            NEXT_PUBLIC_GATEWAY_URL=https://api.${{ inputs.domain }}
-            NEXT_PUBLIC_STORAGE_URL=https://files.${{ inputs.domain }}
-            NEXT_PUBLIC_SITE_URL=https://${{ matrix.app == 'admin' && 'admin' || 'app' }}.${{ inputs.domain }}
+            NEXT_PUBLIC_GATEWAY_URL=https://api.${{ inputs.domain || 'shipforme.duckdns.org' }}
+            NEXT_PUBLIC_STORAGE_URL=https://files.${{ inputs.domain || 'shipforme.duckdns.org' }}
+            NEXT_PUBLIC_SITE_URL=https://${{ matrix.app == 'admin' && 'admin' || 'app' }}.${{ inputs.domain || 'shipforme.duckdns.org' }}
           platforms: linux/amd64,linux/arm64
           push: true
           tags: |
