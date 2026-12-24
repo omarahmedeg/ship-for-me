@@ -79,7 +79,9 @@ public static class MessagingExtensions
         });
 
         builder.Services.AddOptionsWithValidateOnStart<MassTransitHostOptions>()
-            .Configure(o => { o.WaitUntilStarted = false; o.StartTimeout = TimeSpan.FromSeconds(30); });
+            // No StartTimeout: when it elapses the bus gives up for good, so a service that boots during a broker outage would
+            // never publish or consume again. Without it the bus keeps retrying in the background.
+            .Configure(o => o.WaitUntilStarted = false);
 
         return builder;
     }
