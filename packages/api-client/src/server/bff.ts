@@ -17,6 +17,7 @@ export interface AuthResponse {
   refreshToken?: string | null;
   expiresIn: number;
   requiresTwoFactor: boolean;
+  twoFactorTicket?: string | null;
   user?: { id: string; email: string; fullName: string; roles: string[]; locale: string } | null;
 }
 
@@ -181,7 +182,7 @@ export function createBff(config: BffConfig) {
     return res;
   };
 
-  const BLOCKED = /^auth\/(login|refresh|logout)$/i;
+  const BLOCKED = /^auth\/(login|refresh|logout|google(\/.*)?)$/i;
 
   /** Forwards /api/v1/* to the gateway, attaching the bearer token from the session cookie. */
   const proxy = async (req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) => {
@@ -231,7 +232,7 @@ export function createBff(config: BffConfig) {
     const fresh = decodeJwt(auth.accessToken); return { signedIn: true, roles: rolesOf(fresh), twoFactor: fresh?.tfa === "1", auth };
   }
 
-  return { login, logout, session, reauth, wsToken, proxy, refreshForPage, writeSession, clearSession, cookieNames: { at, rt }, deviceCookie: DEVICE_COOKIE };
+  return { login, logout, session, reauth, wsToken, proxy, refreshForPage, clientHeaders, writeSession, clearSession, cookieNames: { at, rt }, deviceCookie: DEVICE_COOKIE };
 }
 
 export type Bff = ReturnType<typeof createBff>;

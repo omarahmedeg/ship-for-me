@@ -23,6 +23,14 @@ spec:
       labels: { app.kubernetes.io/name: rabbitmq, app.kubernetes.io/part-of: shipforme-infra }
     spec:
       securityContext: { fsGroup: 100, runAsUser: 100, runAsGroup: 101, runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+      # fsGroup makes every file on the volume group-accessible when the pod is recreated, and RabbitMQ refuses to start
+      # unless its cookie is readable by the owner only.
+      initContainers:
+        - name: fix-cookie-permissions
+          image: rabbitmq:4-management-alpine
+          command: ["sh", "-c", "if [ -f /var/lib/rabbitmq/.erlang.cookie ]; then chmod 600 /var/lib/rabbitmq/.erlang.cookie; fi"]
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: ["ALL"] } }
+          volumeMounts: [{ name: data, mountPath: /var/lib/rabbitmq }]
       containers:
         - name: rabbitmq
           image: rabbitmq:4-management-alpine

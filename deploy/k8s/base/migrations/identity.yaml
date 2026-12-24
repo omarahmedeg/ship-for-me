@@ -79,6 +79,18 @@ spec:
                   name: shipforme-secrets
                   key: seed-admin-password
                   optional: true
+            - name: Google__ClientId
+              valueFrom:
+                secretKeyRef:
+                  name: shipforme-secrets
+                  key: google-client-id
+                  optional: true
+            - name: Google__ClientSecret
+              valueFrom:
+                secretKeyRef:
+                  name: shipforme-secrets
+                  key: google-client-secret
+                  optional: true
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

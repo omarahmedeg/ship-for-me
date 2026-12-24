@@ -21,6 +21,14 @@ public static class AuthEndpoints
             TypedResults.Ok(await auth.LoginAsync(req, ClientInfo.From(http), ct)))
             .WithValidation<LoginRequest>().AllowAnonymous();
 
+        group.MapPost("/google", async (GoogleLoginRequest req, GoogleSignInService google, HttpContext http, CancellationToken ct) =>
+            TypedResults.Ok(await google.SignInAsync(req, ClientInfo.From(http), ct)))
+            .WithValidation<GoogleLoginRequest>().AllowAnonymous();
+
+        group.MapPost("/google/two-factor", async (GoogleTwoFactorRequest req, GoogleSignInService google, HttpContext http, CancellationToken ct) =>
+            TypedResults.Ok(await google.CompleteTwoFactorAsync(req, ClientInfo.From(http), ct)))
+            .WithValidation<GoogleTwoFactorRequest>().AllowAnonymous();
+
         group.MapPost("/refresh", async (RefreshRequest req, AuthService auth, HttpContext http, CancellationToken ct) =>
             TypedResults.Ok(await auth.RefreshAsync(req.RefreshToken, ClientInfo.From(http), ct))).AllowAnonymous();
 

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace ShipForMe.BuildingBlocks.Messaging;
 
@@ -38,6 +39,12 @@ public static class MessagingExtensions
 
         builder.Services.AddMassTransit(x =>
         {
+            // MassTransit reports the state of the connection it already holds. Do not add a check that opens its own
+            // connection: probes run every few seconds and each leaked connection reconnects forever, which takes the broker down.
+            // A broker outage only degrades a service (publishes wait in the outbox), so it must not fail readiness and
+            // take sign-in and browsing offline.
+            x.ConfigureHealthCheckOptions(o => o.MinimalFailureStatus = HealthStatus.Degraded);
+
             x.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter(serviceName, includeNamespace: false));
 
             x.AddEntityFrameworkOutbox<TDb>(o =>
@@ -74,22 +81,6 @@ public static class MessagingExtensions
         builder.Services.AddOptionsWithValidateOnStart<MassTransitHostOptions>()
             .Configure(o => { o.WaitUntilStarted = false; o.StartTimeout = TimeSpan.FromSeconds(30); });
 
-        builder.Services.AddHealthChecks().AddRabbitMQ(
-            sp => CreateConnectionAsync(options), name: "rabbitmq", tags: ["ready"]);
-
         return builder;
-    }
-
-    private static async Task<RabbitMQ.Client.IConnection> CreateConnectionAsync(RabbitMqOptions o)
-    {
-        var factory = new RabbitMQ.Client.ConnectionFactory
-        {
-            HostName = o.Host,
-            Port = o.Port,
-            VirtualHost = o.VirtualHost,
-            UserName = o.Username,
-            Password = o.Password
-        };
-        return await factory.CreateConnectionAsync();
     }
 }

@@ -10,6 +10,7 @@ import { useTranslations } from "next-intl";
 import { ShieldCheck } from "lucide-react";
 import { Alert, Button, Card, CardBody, Field, Input } from "@shipforme/ui";
 import { ApiError } from "@shipforme/api-client";
+import { GoogleButton } from "@/components/google-button";
 
 const schema = z.object({
   email: z.string().trim().email(),
@@ -17,23 +18,35 @@ const schema = z.object({
   code: z.string().trim().optional(),
 });
 type Values = z.infer<typeof schema>;
+// Google already identified the user, so the hidden email and password fields stay empty.
+const codeOnly = schema.extend({ email: z.string(), password: z.string() });
 
-export function LoginForm({ next }: { next: string }) {
+interface Props {
+  next: string;
+  google: boolean;
+  /** Error code from a Google sign-in that ended on this page. */
+  initialError?: string;
+  /** Google accepted the user and only the second factor is missing. */
+  googleTwoFactor: boolean;
+}
+
+export function LoginForm({ next, google, initialError, googleTwoFactor }: Props) {
   const t = useTranslations("auth");
   const te = useTranslations("errors");
   const router = useRouter();
-  const [needsCode, setNeedsCode] = useState(false);
+  const [needsCode, setNeedsCode] = useState(googleTwoFactor);
   const [useRecovery, setUseRecovery] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError ? te(te.has(initialError) ? initialError : "google_failed") : null);
   const [errorCode, setErrorCode] = useState<string | null>(null);
-  const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { email: "", password: "", code: "" } });
+  const form = useForm<Values>({ resolver: zodResolver(googleTwoFactor && needsCode ? codeOnly : schema), defaultValues: { email: "", password: "", code: "" } });
+  const viaGoogle = googleTwoFactor && needsCode;
   const { register, handleSubmit, formState } = form;
   const signUpHref = `/register${next !== "/dashboard" ? `?next=${encodeURIComponent(next)}` : ""}`;
 
   async function onSubmit(values: Values) {
     setError(null);
     setErrorCode(null);
-    const res = await fetch("/api/auth/login", {
+    const res = await fetch(viaGoogle ? "/api/auth/google/two-factor" : "/api/auth/login", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
@@ -48,6 +61,7 @@ export function LoginForm({ next }: { next: string }) {
       const err = new ApiError(res.status, data.code ?? "error", data.detail ?? data.title ?? "");
       setError(te.has(err.code) ? te(err.code) : err.message || te("generic"));
       setErrorCode(err.code);
+      if (viaGoogle && err.code === "google_expired") setNeedsCode(false);
       return;
     }
     if (data.requiresTwoFactor) {
@@ -78,6 +92,8 @@ export function LoginForm({ next }: { next: string }) {
             )}
           </Alert>
         )}
+
+        {google && !needsCode && <GoogleButton next={next} />}
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
           {!needsCode ? (

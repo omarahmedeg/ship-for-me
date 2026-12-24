@@ -43,6 +43,9 @@ builder.Services.Configure<DataProtectionTokenProviderOptions>(o => o.TokenLifes
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 builder.Services.AddScoped<TokenService>();
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<GoogleSignInService>();
+builder.Services.Configure<GoogleOptions>(builder.Configuration.GetSection(GoogleOptions.Section));
+builder.Services.AddHttpClient<IGoogleAuthClient, GoogleAuthClient>(c => c.Timeout = TimeSpan.FromSeconds(10));
 builder.Services.AddScoped<ModerationService>();
 builder.Services.AddScoped<PhoneOtpService>();
 

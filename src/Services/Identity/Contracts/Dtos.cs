@@ -4,6 +4,8 @@ namespace ShipForMe.Identity.Contracts;
 
 public record RegisterRequest(string Email, string Password, string FullName, string? Phone, string? Locale);
 public record LoginRequest(string Email, string Password, string? TwoFactorCode, string? RecoveryCode);
+public record GoogleLoginRequest(string Code, string CodeVerifier, string RedirectUri, string Nonce, string? Locale);
+public record GoogleTwoFactorRequest(string Ticket, string? TwoFactorCode, string? RecoveryCode);
 public record RefreshRequest(string RefreshToken);
 public record LogoutRequest(string? RefreshToken);
 public record VerifyEmailRequest(Guid UserId, string Token);
@@ -22,7 +24,7 @@ public record UserDto(
     bool TwoFactorEnabled, string Locale, string[] Roles, DateTimeOffset CreatedAt);
 
 public record AuthResponse(
-    string? AccessToken, string? RefreshToken, int ExpiresIn, bool RequiresTwoFactor, UserDto? User);
+    string? AccessToken, string? RefreshToken, int ExpiresIn, bool RequiresTwoFactor, UserDto? User, string? TwoFactorTicket = null);
 
 public record SessionDto(Guid Id, string? UserAgent, string? IpAddress, DateTimeOffset CreatedAt, DateTimeOffset ExpiresAt, bool Current);
 
@@ -58,6 +60,26 @@ public class LoginValidator : AbstractValidator<LoginRequest>
     {
         RuleFor(x => x.Email).NotEmpty().EmailAddress();
         RuleFor(x => x.Password).NotEmpty().MaximumLength(128);
+    }
+}
+
+public class GoogleLoginValidator : AbstractValidator<GoogleLoginRequest>
+{
+    public GoogleLoginValidator()
+    {
+        RuleFor(x => x.Code).NotEmpty().MaximumLength(2048);
+        RuleFor(x => x.CodeVerifier).NotEmpty().Length(43, 128);
+        RuleFor(x => x.RedirectUri).NotEmpty().MaximumLength(500);
+        RuleFor(x => x.Nonce).NotEmpty().MaximumLength(128);
+    }
+}
+
+public class GoogleTwoFactorValidator : AbstractValidator<GoogleTwoFactorRequest>
+{
+    public GoogleTwoFactorValidator()
+    {
+        RuleFor(x => x.Ticket).NotEmpty().MaximumLength(2048);
+        RuleFor(x => x.TwoFactorCode).NotEmpty().When(x => string.IsNullOrWhiteSpace(x.RecoveryCode));
     }
 }
 

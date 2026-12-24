@@ -9,18 +9,20 @@ import { z } from "zod";
 import { useLocale, useTranslations } from "next-intl";
 import { Alert, Button, Card, CardBody, Field, Input } from "@shipforme/ui";
 import { ApiError, apiPost } from "@shipforme/api-client";
+import { GoogleButton } from "@/components/google-button";
 import { useApiError } from "@/lib/forms";
+import { isPhone, normalizePhone } from "@/lib/phone";
 
 const schema = z.object({
   fullName: z.string().trim().min(2).max(100),
   email: z.string().trim().email(),
-  phone: z.string().trim().regex(/^\+?[0-9 ()-]{7,20}$/).optional().or(z.literal("")),
+  phone: z.string().trim().refine(isPhone).optional().or(z.literal("")),
   password: z.string().min(10).regex(/[a-z]/).regex(/[A-Z]/).regex(/[0-9]/),
   terms: z.literal(true),
 });
 type Values = z.infer<typeof schema>;
 
-export function RegisterForm({ next }: { next: string }) {
+export function RegisterForm({ next, google }: { next: string; google: boolean }) {
   const t = useTranslations("auth");
   const apiError = useApiError();
   const locale = useLocale();
@@ -35,7 +37,7 @@ export function RegisterForm({ next }: { next: string }) {
   async function onSubmit(v: Values) {
     setFormError(null);
     try {
-      await apiPost("auth/register", { email: v.email, password: v.password, fullName: v.fullName, phone: v.phone || null, locale });
+      await apiPost("auth/register", { email: v.email, password: v.password, fullName: v.fullName, phone: v.phone ? normalizePhone(v.phone) : null, locale });
     } catch (e) {
       const message = apiError(e, setError, { toast: false });
       if (!(e instanceof ApiError && e.errors)) setFormError(message);
@@ -63,6 +65,7 @@ export function RegisterForm({ next }: { next: string }) {
           <p className="mt-1 text-sm text-muted">{t("registerSubtitle")}</p>
         </div>
         {formError && <Alert tone="danger">{formError}</Alert>}
+        {google && <GoogleButton next={next} />}
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
           <Field label={t("fullName")} error={errors.fullName && t("fullNameInvalid")} required>
             {(p) => <Input autoComplete="name" {...p} {...register("fullName")} />}

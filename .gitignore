@@ -40,3 +40,7 @@ artifacts/
 test-results/
 playwright-report/
 artifacts/
+
+# local credentials
+shipforme-admin.txt
+namecheap-*.txt

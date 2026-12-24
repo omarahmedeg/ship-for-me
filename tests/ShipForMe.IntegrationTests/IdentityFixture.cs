@@ -1,4 +1,7 @@
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using ShipForMe.Identity.Services;
 using Testcontainers.PostgreSql;
 using Testcontainers.RabbitMq;
 using Testcontainers.Redis;
@@ -18,6 +21,13 @@ public sealed class IdentityFixture : IAsyncLifetime
     private WebApplicationFactory<Program>? factory;
 
     public HttpClient Client => factory!.CreateClient();
+    public IServiceProvider Services => factory!.Services;
+
+    public async Task<int> CountBrokerConnectionsAsync()
+    {
+        var result = await rabbit.ExecAsync(["rabbitmqctl", "-q", "list_connections", "pid"]);
+        return result.Stdout.Split('\n').Count(line => line.StartsWith('<'));
+    }
 
     public async ValueTask InitializeAsync()
     {
@@ -40,7 +50,8 @@ public sealed class IdentityFixture : IAsyncLifetime
         };
         foreach (var (k, v) in settings) Environment.SetEnvironmentVariable(k, v);
 
-        factory = new WebApplicationFactory<Program>();
+        factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
+            b.ConfigureTestServices(s => s.AddScoped<IGoogleAuthClient, FakeGoogle>()));
         _ = factory.Server; // starts the host (runs migrations + seeding)
     }
 

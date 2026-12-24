@@ -12,6 +12,7 @@ public class AppException(int statusCode, string code, string message) : Excepti
     public static AppException BadRequest(string code, string message) => new(400, code, message);
     public static AppException Unauthorized(string message = "Authentication is required.") => new(401, "unauthorized", message);
     public static AppException Forbidden(string message = "You are not allowed to perform this action.") => new(403, "forbidden", message);
+    public static AppException Forbidden(string code, string message) => new(403, code, message);
     public static AppException NotFound(string entity, object? id = null) =>
         new(404, "not_found", id is null ? $"{entity} was not found." : $"{entity} '{id}' was not found.");
     public static AppException Conflict(string code, string message) => new(409, code, message);

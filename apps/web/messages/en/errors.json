@@ -38,5 +38,10 @@
   "message_too_long": "That message is too long.",
   "receipt_required": "Upload the purchase receipt as proof first.",
   "size_mismatch": "The uploaded file doesn't match what was declared. Please try again.",
-  "upload_missing": "The file hasn't finished uploading. Please try again."
+  "upload_missing": "The file hasn't finished uploading. Please try again.",
+  "google_failed": "Google sign-in didn't work. Please try again.",
+  "google_cancelled": "Google sign-in was cancelled.",
+  "google_expired": "The sign-in took too long. Please start again.",
+  "google_email_unverified": "Verify your email address with Google first, then try again.",
+  "google_link_required": "An account with this email already exists. Log in with your password."
 }

@@ -15,6 +15,7 @@ import { FileUploader, type UploadedFile } from "./file-uploader";
 import { UserAvatar } from "./user-avatar";
 import { setLocale } from "@/app/actions";
 import { useApiError } from "@/lib/forms";
+import { normalizePhone } from "@/lib/phone";
 import { formatDateTime } from "@/lib/format";
 
 // ------------------------------------------------------------------------------------------ profile
@@ -250,7 +251,7 @@ export function PhonePanel({ phone, confirmed }: { phone?: string | null; confir
   async function send() {
     setBusy(true);
     try {
-      await apiPost("account/phone/otp", { phone: number.trim() });
+      await apiPost("account/phone/otp", { phone: normalizePhone(number) });
       setSent(true);
       toast.success(t("codeSent"));
     } catch (e) {
@@ -263,7 +264,7 @@ export function PhonePanel({ phone, confirmed }: { phone?: string | null; confir
   async function verify() {
     setBusy(true);
     try {
-      await apiPost("account/phone/verify", { phone: number.trim(), code: code.trim() });
+      await apiPost("account/phone/verify", { phone: normalizePhone(number), code: code.trim() });
       toast.success(t("phoneVerified"));
       setSent(false);
       router.refresh();

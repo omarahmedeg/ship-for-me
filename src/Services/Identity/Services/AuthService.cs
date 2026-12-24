@@ -148,29 +148,38 @@ public sealed class AuthService(
             if (!provided)
                 return new AuthResponse(null, null, 0, RequiresTwoFactor: true, null);
 
-            var ok = !string.IsNullOrWhiteSpace(req.TwoFactorCode)
-                ? await users.VerifyTwoFactorTokenAsync(user, TokenOptions.DefaultAuthenticatorProvider, req.TwoFactorCode.Replace(" ", ""))
-                : (await users.RedeemTwoFactorRecoveryCodeAsync(user, req.RecoveryCode!.Trim())).Succeeded;
-
-            if (!ok)
-            {
-                await users.AccessFailedAsync(user);
-                FailedLogin(user.Id, email);
-                await db.SaveChangesAsync(ct);
-                throw AppException.Unauthorized("The two-factor code is incorrect.");
-            }
+            await VerifySecondFactorAsync(user, req.TwoFactorCode, req.RecoveryCode, ct);
         }
 
-        await users.ResetAccessFailedCountAsync(user);
         await limiter.ResetAsync($"login:email:{email}");
+        return await CompleteLoginAsync(user, "auth.login", client, ct);
+    }
 
+    /// <summary>Checks an authenticator or recovery code. Wrong codes count towards the account lockout.</summary>
+    internal async Task VerifySecondFactorAsync(AppUser user, string? twoFactorCode, string? recoveryCode, CancellationToken ct)
+    {
+        var ok = !string.IsNullOrWhiteSpace(twoFactorCode)
+            ? await users.VerifyTwoFactorTokenAsync(user, TokenOptions.DefaultAuthenticatorProvider, twoFactorCode.Replace(" ", ""))
+            : (await users.RedeemTwoFactorRecoveryCodeAsync(user, (recoveryCode ?? "").Trim())).Succeeded;
+        if (ok) return;
+
+        await users.AccessFailedAsync(user);
+        FailedLogin(user.Id, user.Email!);
+        await db.SaveChangesAsync(ct);
+        throw AppException.Unauthorized("The two-factor code is incorrect.");
+    }
+
+    /// <summary>Issues the session once every factor has been checked, whichever way the user signed in.</summary>
+    internal async Task<AuthResponse> CompleteLoginAsync(AppUser user, string auditAction, ClientInfo client, CancellationToken ct)
+    {
+        await users.ResetAccessFailedCountAsync(user);
         user.LastLoginAt = clock.GetUtcNow();
         await users.UpdateAsync(user);
 
         var response = await IssueSessionAsync(user, Guid.NewGuid(), client, ct);
 
         fraud.Emit(FraudSignalTypes.LoginSucceeded, user.Id);
-        audit.Record("auth.login", "user", user.Id.ToString(), actorId: user.Id);
+        audit.Record(auditAction, "user", user.Id.ToString(), actorId: user.Id);
         await db.SaveChangesAsync(ct);
         return response;
     }

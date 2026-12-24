@@ -19,7 +19,7 @@ const pg = (svc) => secretKey("ConnectionStrings__Postgres", `postgres-${svc}`);
 
 // db: the service owns a database and runs migrations. replicas/cpu/memory are production defaults; overlays scale down.
 const services = [
-  { name: "identity", db: true, env: [secretKey("Seed__Admin__Email", "seed-admin-email", true), secretKey("Seed__Admin__Password", "seed-admin-password", true)] },
+  { name: "identity", db: true, env: [secretKey("Seed__Admin__Email", "seed-admin-email", true), secretKey("Seed__Admin__Password", "seed-admin-password", true), secretKey("Google__ClientId", "google-client-id", true), secretKey("Google__ClientSecret", "google-client-secret", true)] },
   { name: "profiles", db: true, env: [secretKey("Kyc__DocumentHashSalt", "kyc-hash-salt")] },
   { name: "trips", db: true },
   { name: "requests", db: true },
@@ -146,7 +146,8 @@ writeFileSync(join(root, "migrations", "kustomization.yaml"), doc({
 
 // --- web + admin (Next.js)
 const next = [
-  { name: "web", host: "web.example.com", port: 3000, env: [] },
+  // The "Continue with Google" button is shown only when the client id is present.
+  { name: "web", host: "web.example.com", port: 3000, env: [secretKey("GOOGLE_CLIENT_ID", "google-client-id", true)] },
   { name: "admin", host: "admin.example.com", port: 3000, env: [] },
 ];
 for (const n of next) {
@@ -154,7 +155,7 @@ for (const n of next) {
     serviceAccountName: n.name, automountServiceAccountToken: false, securityContext: { ...podSecurity, runAsUser: 1000, runAsGroup: 1000 },
     containers: [{
       name: n.name, image: `shipforme/${n.name}`, ports: [{ name: "http", containerPort: 3000 }],
-      env: [{ name: "GATEWAY_URL", value: "http://gateway" }, { name: "PORT", value: "3000" }, { name: "HOSTNAME", value: "0.0.0.0" }, ...(n.name === "admin" ? [{ name: "REQUIRE_STAFF_2FA", value: "true" }] : [])],
+      env: [{ name: "GATEWAY_URL", value: "http://gateway" }, { name: "PORT", value: "3000" }, { name: "HOSTNAME", value: "0.0.0.0" }, ...(n.name === "admin" ? [{ name: "REQUIRE_STAFF_2FA", value: "true" }] : []), ...n.env],
       securityContext: containerSecurity,
       volumeMounts: [{ name: "tmp", mountPath: "/tmp" }, { name: "next-cache", mountPath: `/srv/apps/${n.name}/.next/cache` }],
       startupProbe: { httpGet: { path: "/api/health", port: "http" }, periodSeconds: 3, failureThreshold: 30 },
@@ -267,6 +268,7 @@ const secretKeys = [
   "stripe-secret-key", "stripe-publishable-key", "stripe-webhook-secret",
   "storage-access-key", "storage-secret-key", "smtp-username", "smtp-password",
   "seed-admin-email", "seed-admin-password", "kafka-username", "kafka-password",
+  "google-client-id", "google-client-secret",
   "webpush-public-key", "webpush-private-key",
   ...services.filter((s) => s.db).map((s) => `postgres-${s.db_name ?? s.name}`),
 ];
